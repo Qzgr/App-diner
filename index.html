@@ -1,86 +1,155 @@
-<!DOCTYPE html>
-<html lang="en">
-
+<!doctype html>
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080d17">
+    <meta name="description" content="Distribuye tus ingresos con claridad y organiza tus finanzas personales, incluso sin conexión.">
+    <title>MoneySplit — Tus finanzas, en equilibrio</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles/style.css">
-    <link rel="stylesheet" href="styles/menu.css">
 </head>
+<body class="dark-theme">
+    <header class="topbar">
+        <button class="icon-button menu-button" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="side-drawer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <a class="brand" id="brand-home" href="#calculator" aria-label="MoneySplit, inicio">
+            <span class="brand-mark" aria-hidden="true">m</span>
+            <span>money<span class="brand-accent">split</span></span>
+        </a>
+        <div class="topbar-actions">
+            <button class="sync-pill" id="open-settings-sync" type="button" aria-label="Abrir configuración de sincronización"><span class="sync-dot"></span><span id="sync-status">Solo dispositivo</span></button>
+            <span class="offline-label" id="connection-status"><span class="status-dot"></span> En línea</span>
+            <button class="icon-button theme-button" id="theme-toggle" type="button" aria-label="Cambiar tema">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+            </button>
+        </div>
+    </header>
 
-<body>
-    <div class="content-menu">
-        <label class="hamburger">
-  <input type="checkbox" id="hamburger-toggle" aria-controls="menu-panel">
-  <svg viewBox="0 0 32 32">
-    <path class="line line-top-bottom" d="M27 10 13 10C10.8 10 9 8.2 9 6 9 3.5 10.8 2 13 2 15.2 2 17 3.8 17 6L17 26C17 28.2 18.8 30 21 30 23.2 30 25 28.2 25 26 25 23.8 23.2 22 21 22L7 22"></path>
-    <path class="line" d="M7 16 27 16"></path>
-  </svg>
-</label>
-        <h1>Ahorros</h1>
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+    <aside class="drawer" id="side-drawer" aria-label="Navegación" aria-hidden="true" inert>
+        <div class="drawer-heading"><span class="brand-mark" aria-hidden="true">m</span><strong>Tu espacio</strong></div>
+        <p class="eyebrow drawer-label">MENÚ PRINCIPAL</p>
+        <nav class="drawer-nav">
+            <a class="nav-link active" href="#calculator" data-page="calculator"><span>▦</span> Calculadora</a>
+            <a class="nav-link" href="#library" data-page="library"><span>▤</span> Biblioteca de métodos</a>
+            <a class="nav-link" href="#settings" data-page="settings"><span>⚙</span> Configuración</a>
+        </nav>
+        <div class="drawer-note"><span class="note-icon">✳</span><p><strong>Un paso a la vez.</strong><br>Un plan sencillo vale más que uno perfecto.</p></div>
+        <p class="drawer-version">MoneySplit · Datos locales y sincronización privada opcional.</p>
+    </aside>
 
-        <label class="switch">
-            <span class="sun"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                    <g fill="#ffd43b">
-                        <circle r="5" cy="12" cx="12"></circle>
-                        <path
-                            d="m21 13h-1a1 1 0 0 1 0-2h1a1 1 0 0 1 0 2zm-17 0h-1a1 1 0 0 1 0-2h1a1 1 0 0 1 0 2zm13.66-5.66a1 1 0 0 1 -.66-.29 1 1 0 0 1 0-1.41l.71-.71a1 1 0 1 1 1.41 1.41l-.71.71a1 1 0 0 1 -.75.29zm-12.02 12.02a1 1 0 0 1 -.71-.29 1 1 0 0 1 0-1.41l.71-.66a1 1 0 0 1 1.41 1.41l-.71.71a1 1 0 0 1 -.7.24zm6.36-14.36a1 1 0 0 1 -1-1v-1a1 1 0 0 1 2 0v1a1 1 0 0 1 -1 1zm0 17a1 1 0 0 1 -1-1v-1a1 1 0 0 1 2 0v1a1 1 0 0 1 -1 1zm-5.66-14.66a1 1 0 0 1 -.7-.29l-.71-.71a1 1 0 0 1 1.41-1.41l.71.71a1 1 0 0 1 0 1.41 1 1 0 0 1 -.71.29zm12.02 12.02a1 1 0 0 1 -.7-.29l-.66-.71a1 1 0 0 1 1.36-1.36l.71.71a1 1 0 0 1 0 1.41 1 1 0 0 1 -.71.24z">
-                        </path>
-                    </g>
-                </svg></span>
-            <span class="moon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512">
-                    <path
-                        d="m223.5 32c-123.5 0-223.5 100.3-223.5 224s100 224 223.5 224c60.6 0 115.5-24.2 155.8-63.4 5-4.9 6.3-12.5 3.1-18.7s-10.1-9.7-17-8.5c-9.8 1.7-19.8 2.6-30.1 2.6-96.9 0-175.5-78.8-175.5-176 0-65.8 36-123.1 89.3-153.3 6.1-3.5 9.2-10.5 7.7-17.3s-7.3-11.9-14.3-12.5c-6.3-.5-12.6-.8-19-.8z">
-                    </path>
-                </svg></span>
-            <input type="checkbox" class="input" id="theme-toggle">
-            <span class="slider"></span>
-        </label>
+    <main class="main-content">
+        <section class="page active" id="page-calculator" data-view="calculator">
+            <div class="hero">
+                <div>
+                    <p class="eyebrow">TU DINERO CON INTENCIÓN</p>
+                    <h1>Haz que cada peso<br class="desktop-break"> tenga un propósito.</h1>
+                    <p class="hero-copy">Una distribución clara para avanzar hoy y construir tranquilidad para mañana.</p>
+                </div>
+                <div class="hero-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><span>↗</span><i>✳</i></div>
+            </div>
 
-    </div>
+            <div class="calculator-grid">
+                <section class="income-card card">
+                    <div class="card-title-row">
+                        <div><p class="eyebrow">PUNTO DE PARTIDA</p><h2>¿Cuánto recibiste?</h2></div>
+                        <span class="step-badge">01</span>
+                    </div>
+                    <label class="sr-only" for="income-input">Monto total de ingresos</label>
+                    <div class="amount-field">
+                        <span class="currency-symbol" id="currency-symbol">$</span>
+                        <input id="income-input" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" autocomplete="off">
+                        <select id="currency-select" aria-label="Moneda">
+                            <option value="MXN">MXN</option><option value="USD">USD</option><option value="EUR">EUR</option>
+                        </select>
+                    </div>
+                    <p class="input-hint">Escribe tu ingreso y mira cómo se organiza al instante.</p>
+                    <div class="income-foot"><span>Distribución activa</span><strong id="active-method-label">Regla del 1%</strong></div>
+                </section>
 
-    <div class="ahorros-container">
-        <h3>Ingresa el total a querer ahorrar</h3>
-        <input type="number" id="ahorros-input" placeholder="total a ahorrar">
-        <button id="ok-btn">OK</button>
-    </div>
+                <section class="summary-card card" aria-live="polite">
+                    <div class="summary-heading"><div><p class="eyebrow">TU DISTRIBUCIÓN</p><h2>Un plan para tu dinero</h2></div><span class="summary-icon">✳</span></div>
+                    <div class="allocation-list" id="allocation-list"></div>
+                    <div class="distribution-total"><span>Total asignado</span><strong id="distribution-total">—</strong></div>
+                </section>
+            </div>
 
-    <div class="cont-entrada disabled">
-        <h3>Ingresa el monto a ahorrar</h3>
-        <input type="number" id="monto-ahorro-input" placeholder="monto a ahorrar" disabled>
-        <button id="add-ahorro-btn" class="btn-s" disabled>s</button>
-        <button id="remove-ahorro-btn" class="btn-r" disabled>r</button>
-    </div>
+            <section class="transfer-section card" id="transfer-section">
+                <div class="section-heading">
+                    <div><p class="eyebrow">AUTOMATIZA TU PLAN</p><h2>Matriz de transferencias</h2><p class="section-copy">Una guía simple para repartir tus ingresos entre tus cuentas.</p></div>
+                    <span class="section-icon">⇄</span>
+                </div>
+                <div class="account-grid" id="account-grid"></div>
+                <p class="formula-note"><span>ƒ</span> Cantidad = (porcentaje deseado ÷ 100) × monto total</p>
+                <p class="transfer-disclaimer">El ejemplo de transferencias conserva 25% para Estabilidad y 40% para Crecimiento; no equivale al reparto macro de la Regla del 1% (15% y 25%). Puedes adaptar estas asignaciones. La proyección suma saldo inicial y aportación durante 12 meses, antes de impuestos, comisiones o cambios de tasa; el rendimiento no está garantizado.</p>
+            </section>
 
-    <div class="cont-gastos disabled">
-        <h3>Ingresa el monto gastado</h3>
-        <input type="number" id="monto-gasto-input" placeholder="monto gastado" disabled>
-        <button id="add-gasto-btn" class="btn-s" disabled>s</button>
-        <button id="remove-gasto-btn" class="btn-r" disabled>r</button>
-    </div>
+            <section class="history-section card">
+                <div class="section-heading history-heading"><div><p class="eyebrow">TU PROGRESO</p><h2>Historial de distribuciones</h2></div><button class="text-button" id="clear-history" type="button">Borrar historial</button></div>
+                <div id="history-list" class="history-list"></div>
+                <div class="save-distribution-row"><span>Guarda esta distribución para consultarla después.</span><button class="button button-dark" id="save-distribution" type="button">Guardar distribución <span>↗</span></button></div>
+            </section>
 
-    <div class="cont-resumen disabled">
-        <h3>Resumen</h3>
-        <p>Total Ahorrado: <span id="total-ahorrado">0</span></p>
-        <p>Total Gastado: <span id="total-gastado">0</span></p>
-        <p>Balance: <span id="balance">0</span></p>
-        <p>Ultima transaccion: <span id="trance">0</span></p>
-    </div>
+            <section class="learning-section">
+                <div class="section-heading"><div><p class="eyebrow">ENTIENDE TU PLAN</p><h2>La Regla del 1%, paso a paso</h2></div></div>
+                <div class="theory-grid">
+                    <details class="theory-card"><summary><span class="theory-number">01</span><span><strong>25% · Crecimiento</strong><small>Invierte en tu futuro</small></span><span class="chevron">⌄</span></summary><div class="theory-body"><p>Dinero que trabaja para ti y busca crecer con el tiempo. Esta guía separa el 25% de tus ingresos para crecimiento; diversifica y elige según tus objetivos y tolerancia al riesgo.</p><p class="risk-label">Opciones de menor a mayor riesgo (orientativo)</p><ol class="risk-list"><li>Fondos indexados diversificados</li><li>Bienes raíces (REIT)</li><li>Habilidades y educación</li><li>Negocio en línea</li><li>Acciones individuales</li><li>Alternativas de alta volatilidad (por ejemplo, BTC)</li></ol><p>En México puedes investigar opciones como Cetesdirecto o GBM. Compara costos, impuestos y riesgos; programa aportaciones automáticas solo si se ajustan a tu situación.</p></div></details>
+                    <details class="theory-card"><summary><span class="theory-number">02</span><span><strong>15% · Estabilidad</strong><small>Construye tu fondo de emergencia</small></span><span class="chevron">⌄</span></summary><div class="theory-body"><p>Tu meta ideal: gastos mensuales esenciales × 5. Si tus gastos esenciales son $1,500, la meta sería $7,500. Prioriza acceso fácil y bajo riesgo; el tiempo para alcanzar la meta depende de tus circunstancias.</p><p class="risk-label">Tres formas de avanzar</p><ul class="tactic-list"><li><strong>Barrido de nómina:</strong> transfiere una parte al recibir tu ingreso.</li><li><strong>Promesa de reemplazo:</strong> repón lo que uses cuando puedas.</li><li><strong>Ahorro redondeado:</strong> aparta redondeos y reembolsos.</li></ul></div></details>
+                    <details class="theory-card"><summary><span class="theory-number">03</span><span><strong>50% · Esenciales</strong><small>Cuida lo que sí necesitas</small></span><span class="chevron">⌄</span></summary><div class="theory-body"><p>Separa necesidades —renta, seguros, ropa, despensa y transporte— de gustos como comida a domicilio, suscripciones y streaming.</p><ul class="tactic-list"><li>Revisa gastos grandes: negocia la renta cuando sea posible y evalúa alternativas de transporte.</li><li>Ante una compra impulsiva, espera 7 días; después compara el valor real, no solo la marca.</li><li>Adapta los porcentajes a tu costo de vida: son una guía, no una regla rígida.</li></ul></div></details>
+                    <details class="theory-card"><summary><span class="theory-number">04</span><span><strong>10% · Recompensas</strong><small>Disfruta sin culpa</small></span><span class="chevron">⌄</span></summary><div class="theory-body"><p>Reserva una parte para vacaciones, pasatiempos, salidas y regalos. Un “frasco de la alegría” con aportaciones mensuales puede ayudarte a priorizar experiencias que disfrutas.</p></div></details>
+                </div>
+                <p class="method-note">La “Regla del 1%” es el nombre de este método en MoneySplit; los porcentajes mostrados son una guía educativa y no asesoría financiera.</p>
+            </section>
+        </section>
 
-    <div class="cont-list disabled">
-        <h3>Lista de Transacciones</h3>
-        <ul id="transacciones-list">
-            <!-- Las transacciones se agregarán aquí dinámicamente -->
-        </ul>
-    </div>
+        <section class="page" id="page-library" data-view="library">
+            <div class="page-intro"><p class="eyebrow">ENCUENTRA TU RITMO</p><h1>Biblioteca de métodos</h1><p>Distintas formas de organizar tu dinero. Elige la que mejor se adapte a tu momento.</p></div>
+            <div class="method-grid" id="method-grid"></div>
+        </section>
 
-    <div class="menu-panel" id="menu-panel" aria-hidden="true">
-        <iframe src="HTML/menu.html" title="Menú" frameborder="0" loading="lazy"></iframe>
-    </div>
-
-    <script src="scripts/script.js"></script>
-    <script src="scripts/menu.js"></script>
+        <section class="page" id="page-settings" data-view="settings">
+            <div class="page-intro"><p class="eyebrow">A TU MANERA</p><h1>Configuración</h1><p>Personaliza MoneySplit. Tus preferencias se guardan en este dispositivo.</p></div>
+            <div class="settings-card card">
+                <div class="setting-row"><div><h2>Moneda</h2><p>Elige cómo mostrar tus cantidades.</p></div><select id="settings-currency" aria-label="Moneda preferida"><option value="MXN">Peso mexicano · MXN</option><option value="USD">Dólar estadounidense · USD</option><option value="EUR">Euro · EUR</option></select></div>
+                <section class="account-settings" aria-labelledby="accounts-title">
+                    <div class="account-settings-heading"><div><p class="eyebrow">ORGANIZA TU DINERO</p><h2 id="accounts-title">Cuentas y cajitas</h2><p>Asigna el ingreso entre tus cuentas y estima su rendimiento anual.</p></div></div>
+                    <div class="mode-switch" role="group" aria-label="Modo de cuentas">
+                        <button class="mode-option" type="button" data-account-mode="single" aria-pressed="false"><strong>Cuenta única</strong><small>Todo en un lugar</small></button>
+                        <button class="mode-option" type="button" data-account-mode="multiple" aria-pressed="true"><strong>Múltiples cuentas</strong><small>Bancos y cajitas</small></button>
+                    </div>
+                    <div class="account-allocation-status" id="account-allocation-status" aria-live="polite"></div>
+                    <div id="accounts-list" class="accounts-editor"></div>
+                    <button class="button button-outline add-account-button" id="add-account" type="button">＋ Agregar cuenta</button>
+                    <p class="account-settings-note">La tasa anual es una estimación que configuras tú; no consultamos ni verificamos tasas bancarias.</p>
+                </section>
+                <section class="cloud-settings" aria-labelledby="cloud-title">
+                    <div class="cloud-settings-copy"><span class="cloud-icon">☁</span><div><h2 id="cloud-title">Sincronización en la nube</h2><p id="auth-description">Conecta Google para acceder a tus datos desde otros dispositivos.</p></div></div>
+                    <button class="button button-dark" id="auth-button" type="button">Conectar con Google <span>↗</span></button>
+                    <button class="text-button sign-out-button" id="sign-out-button" type="button" hidden>Cerrar sesión</button>
+                    <p class="sync-message" id="sync-message" aria-live="polite">Los datos siguen disponibles localmente mientras no haya conexión.</p>
+                </section>
+                <div class="setting-row"><div><h2>Método personalizado</h2><p>Define tus propios porcentajes. Deben sumar 100%.</p></div><span class="custom-badge">PERSONALIZABLE</span></div>
+                <form id="custom-method-form" class="custom-method-form">
+                    <label>Nombre del método<input id="custom-name" type="text" maxlength="36" placeholder="Ej. Mi plan mensual" required></label>
+                    <div class="custom-fields">
+                        <label>Crecimiento (%)<input type="number" id="custom-growth" min="0" max="100" step="1" value="25" required></label>
+                        <label>Estabilidad (%)<input type="number" id="custom-stability" min="0" max="100" step="1" value="15" required></label>
+                        <label>Esenciales (%)<input type="number" id="custom-essentials" min="0" max="100" step="1" value="50" required></label>
+                        <label>Recompensas (%)<input type="number" id="custom-rewards" min="0" max="100" step="1" value="10" required></label>
+                    </div>
+                    <p id="custom-form-message" class="form-message" aria-live="polite"></p>
+                    <button class="button button-dark" type="submit">Guardar método personalizado <span>↗</span></button>
+                </form>
+            </div>
+            <div class="settings-footnote"><span>🔒</span><p>Tus datos se guardan en este dispositivo. Si conectas Google, también se sincronizan en tu espacio privado de Firebase.</p></div>
+        </section>
+        <footer class="footer"><span>MoneySplit</span><span>Pequeñas decisiones. Más tranquilidad.</span></footer>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="scripts/app.js" defer></script>
 </body>
-
 </html>
