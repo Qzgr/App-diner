@@ -33,6 +33,16 @@ La integración usa el SDK modular de Firebase cargado desde el CDN oficial y la
 
 La app conserva el modo local si Firebase/CDN no está disponible. Con Google conectado, los datos se guardan bajo `users/{uid}/private/moneySplit`; las reglas impiden que otros usuarios lean o sobrescriban ese documento. La configuración web de Firebase se incluye en el cliente y no es un secreto: la protección de los datos depende de Authentication y las reglas de Firestore.
 
+## Publicar en Firebase Hosting
+
+El proyecto está configurado para publicar los archivos estáticos desde la raíz. Tras iniciar sesión con `firebase login`, ejecuta desde esta carpeta:
+
+```sh
+firebase deploy --only hosting
+```
+
+La configuración excluye del sitio `README.md`, `firestore.rules` y los archivos ocultos.
+
 ## Rendimientos y privacidad
 
 Las tasas y los saldos son valores editables por el usuario, no datos bancarios en tiempo real. La proyección a 12 meses supone que la tasa anual indicada se mantiene y no incluye impuestos, comisiones ni aportaciones posteriores. No se realizan transferencias bancarias. La información local se conserva aunque se cierre sesión; la sincronización en la nube requiere conexión y una sesión Google activa.
