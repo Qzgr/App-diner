@@ -215,7 +215,8 @@ async function startFirebase() {
                         const remoteData = {
                             ...profile.appData,
                             updatedAt: Number(profile.clientUpdatedAt) || Number(profile.appData.updatedAt) || 0,
-                            updatedByDeviceId: profile.updatedByDeviceId || profile.appData.updatedByDeviceId || "legacy",
+                            updatedByDeviceId:
+                                profile.updatedByDeviceId || profile.appData.updatedByDeviceId || "legacy",
                             revision: Number(profile.revision) || Number(profile.appData.revision) || 0,
                             sectionUpdatedAt: profile.sectionUpdatedAt || profile.appData.sectionUpdatedAt || {},
                         };
@@ -234,10 +235,16 @@ async function startFirebase() {
                         if (result.conflictSections.length) {
                             const names = result.conflictSections.join(", ");
                             currentConflict = `Otro dispositivo (${String(result.remoteDeviceId).slice(0, 8)}) cambió simultáneamente: ${names}. Se conservó tu versión local y se guardó una copia remota recuperable.`;
-                            updateStatus("synced", "Sincronización terminada con un conflicto resuelto por tu dispositivo.");
+                            updateStatus(
+                                "synced",
+                                "Sincronización terminada con un conflicto resuelto por tu dispositivo.",
+                            );
                         } else {
                             currentConflict = "";
-                            updateStatus("synced", "Datos actualizados con seguridad desde otra sección o dispositivo.");
+                            updateStatus(
+                                "synced",
+                                "Datos actualizados con seguridad desde otra sección o dispositivo.",
+                            );
                         }
                     },
                     error => reportSyncError(error, "listen"),

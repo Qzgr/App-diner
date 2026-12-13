@@ -11,7 +11,8 @@
     function getOrCreateDeviceId() {
         let deviceId = localStorage.getItem(DEVICE_KEY);
         if (!deviceId) {
-            deviceId = globalThis.crypto?.randomUUID?.() || `device-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+            deviceId =
+                globalThis.crypto?.randomUUID?.() || `device-${Date.now()}-${Math.random().toString(36).slice(2)}`;
             localStorage.setItem(DEVICE_KEY, deviceId);
         }
         return deviceId;
@@ -314,9 +315,10 @@
                 data.updatedAt = now;
                 data.updatedByDeviceId = deviceId;
                 data.revision = (Number.isInteger(data.revision) ? data.revision : 0) + 1;
-                data.sectionUpdatedAt = data.sectionUpdatedAt && typeof data.sectionUpdatedAt === "object"
-                    ? { ...data.sectionUpdatedAt }
-                    : {};
+                data.sectionUpdatedAt =
+                    data.sectionUpdatedAt && typeof data.sectionUpdatedAt === "object"
+                        ? { ...data.sectionUpdatedAt }
+                        : {};
                 sections.forEach(section => {
                     data.sectionUpdatedAt[section] = now;
                 });
@@ -470,7 +472,10 @@
             const card = document.createElement("article");
             card.className = `method-card${method.featured ? " featured" : ""}${selected ? " selected" : ""}`;
             const allocationText = Object.entries(method.allocations)
-                .map(([key, percentage]) => `${percentage}% ${escapeHTML(method.categoryNames?.[key]?.trim() || categoryInfo[key]?.label || key)}`)
+                .map(
+                    ([key, percentage]) =>
+                        `${percentage}% ${escapeHTML(method.categoryNames?.[key]?.trim() || categoryInfo[key]?.label || key)}`,
+                )
                 .join(" · ");
             const isCustom = data.customMethods.some(custom => custom.id === method.id);
             card.innerHTML = `<div class="method-card-top">${isCustom ? '<span class="method-tag custom-tag">PERSONALIZADO</span>' : method.featured ? '<span class="method-tag">RECOMENDADO</span>' : '<span class="method-tag muted-tag">MÉTODO</span>'}${selected ? '<span class="selected-label">✓ Activo</span>' : ""}</div>
@@ -624,9 +629,10 @@
         if (pendingLabel) pendingLabel.textContent = detail.pending ? "Sí, esperando conexión" : "Sin cambios";
         if (lastSyncLabel) {
             const lastSync = detail.lastSync ? new Date(detail.lastSync) : null;
-            lastSyncLabel.textContent = lastSync && !Number.isNaN(lastSync.getTime())
-                ? new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short" }).format(lastSync)
-                : "Aún no realizada";
+            lastSyncLabel.textContent =
+                lastSync && !Number.isNaN(lastSync.getTime())
+                    ? new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short" }).format(lastSync)
+                    : "Aún no realizada";
         }
         if (conflictLabel) {
             const conflictText = document.getElementById("sync-conflict-text");
@@ -1009,7 +1015,12 @@
             showToast("No hay una copia remota recuperable disponible.");
             return;
         }
-        if (!window.confirm("¿Restaurar la última copia remota disponible en este dispositivo? Tus datos locales actuales serán reemplazados por esa copia.")) return;
+        if (
+            !window.confirm(
+                "¿Restaurar la última copia remota disponible en este dispositivo? Tus datos locales actuales serán reemplazados por esa copia.",
+            )
+        )
+            return;
         data = normalizeData(snapshots[0].appData);
         incomeInput.value = data.income;
         currencySelect.value = data.currency;
@@ -1142,11 +1153,14 @@
         renderMethods();
         renderAccountSettings();
 
-        localStorage.setItem(LAST_SYNC_KEY, JSON.stringify({
-            updatedAt: remote.updatedAt,
-            updatedByDeviceId: remote.updatedByDeviceId,
-            sectionUpdatedAt: remote.sectionUpdatedAt,
-        }));
+        localStorage.setItem(
+            LAST_SYNC_KEY,
+            JSON.stringify({
+                updatedAt: remote.updatedAt,
+                updatedByDeviceId: remote.updatedByDeviceId,
+                sectionUpdatedAt: remote.sectionUpdatedAt,
+            }),
+        );
 
         return {
             merged: true,
@@ -1170,11 +1184,14 @@
             mergeRemoteData(remoteData);
         },
         markSynced() {
-            localStorage.setItem(LAST_SYNC_KEY, JSON.stringify({
-                updatedAt: data.updatedAt,
-                updatedByDeviceId: deviceId,
-                sectionUpdatedAt: data.sectionUpdatedAt,
-            }));
+            localStorage.setItem(
+                LAST_SYNC_KEY,
+                JSON.stringify({
+                    updatedAt: data.updatedAt,
+                    updatedByDeviceId: deviceId,
+                    sectionUpdatedAt: data.sectionUpdatedAt,
+                }),
+            );
         },
     };
 

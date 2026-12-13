@@ -1335,7 +1335,9 @@ summary {
     color: var(--muted);
     font-size: 9px;
 }
-.sync-details strong { color: var(--text); }
+.sync-details strong {
+    color: var(--text);
+}
 .sync-conflict {
     grid-column: 1 / -1;
     margin: 0 !important;
@@ -1346,9 +1348,16 @@ summary {
     color: var(--orange) !important;
     font-size: 10px !important;
 }
-.sync-conflict[hidden] { display: none; }
-.sync-conflict p { margin: 0; }
-.sync-conflict-review { margin-top: 6px; color: var(--orange) !important; }
+.sync-conflict[hidden] {
+    display: none;
+}
+.sync-conflict p {
+    margin: 0;
+}
+.sync-conflict-review {
+    margin-top: 6px;
+    color: var(--orange) !important;
+}
 .cloud-settings .button[hidden],
 .cloud-settings .text-button[hidden] {
     display: none;
@@ -1372,7 +1381,10 @@ summary {
     background: rgba(7, 18, 12, 0.58);
     backdrop-filter: blur(4px);
 }
-.custom-method-dialog h2 { margin: 0 0 14px; font-size: 21px; }
+.custom-method-dialog h2 {
+    margin: 0 0 14px;
+    font-size: 21px;
+}
 .custom-method-actions {
     display: flex;
     justify-content: flex-end;

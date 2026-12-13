@@ -359,13 +359,23 @@
                             Los datos siguen disponibles localmente mientras no haya conexión.
                         </p>
                         <div class="sync-details" id="sync-details" aria-live="polite">
-                            <span><strong>Última sincronización:</strong> <span id="last-sync-time">Aún no realizada</span></span>
+                            <span
+                                ><strong>Última sincronización:</strong>
+                                <span id="last-sync-time">Aún no realizada</span></span
+                            >
                             <span><strong>Dispositivo:</strong> <span id="sync-device-id"></span></span>
                             <span><strong>Pendientes:</strong> <span id="pending-sync-state">Sin cambios</span></span>
                         </div>
                         <div class="sync-conflict" id="sync-conflict" hidden>
                             <p id="sync-conflict-text"></p>
-                            <button class="text-button sync-conflict-review" id="sync-conflict-review" type="button" hidden>Restaurar snapshot remoto</button>
+                            <button
+                                class="text-button sync-conflict-review"
+                                id="sync-conflict-review"
+                                type="button"
+                                hidden
+                            >
+                                Restaurar snapshot remoto
+                            </button>
                         </div>
                     </section>
                     <section class="local-data-settings" aria-labelledby="local-data-title">
@@ -393,27 +403,104 @@
         </main>
 
         <dialog class="custom-method-dialog" id="custom-method-dialog" aria-labelledby="custom-method-title">
-        <form id="custom-method-form" class="custom-method-form">
-            <p class="eyebrow">CREA TU PLAN</p>
-            <h2 id="custom-method-title">Método personalizado</h2>
-            <label>Nombre del método
-                <input id="custom-name" type="text" maxlength="36" placeholder="Ej. Mi plan mensual" required>
-            </label>
-            <div class="custom-fields">
-                <fieldset class="custom-category"><legend>Categoría 1</legend><label>Nombre<input type="text" id="custom-growth-name" maxlength="24" value="Crecimiento" required></label><label>Porcentaje (%)<input type="number" id="custom-growth" min="0" max="100" step="1" value="25" required></label></fieldset>
-                <fieldset class="custom-category"><legend>Categoría 2</legend><label>Nombre<input type="text" id="custom-stability-name" maxlength="24" value="Estabilidad" required></label><label>Porcentaje (%)<input type="number" id="custom-stability" min="0" max="100" step="1" value="15" required></label></fieldset>
-                <fieldset class="custom-category"><legend>Categoría 3</legend><label>Nombre<input type="text" id="custom-essentials-name" maxlength="24" value="Esenciales" required></label><label>Porcentaje (%)<input type="number" id="custom-essentials" min="0" max="100" step="1" value="50" required></label></fieldset>
-                <fieldset class="custom-category"><legend>Categoría 4</legend><label>Nombre<input type="text" id="custom-rewards-name" maxlength="24" value="Recompensas" required></label><label>Porcentaje (%)<input type="number" id="custom-rewards" min="0" max="100" step="1" value="10" required></label></fieldset>
-            </div>
-            <p id="custom-form-message" class="form-message" aria-live="polite"></p>
-            <div class="custom-method-actions">
-                <button class="button button-outline" id="cancel-custom-method" type="button">Cancelar</button>
-                <button class="button button-dark" type="submit">Guardar método <span>↗</span></button>
-            </div>
-        </form>
-    </dialog>
+            <form id="custom-method-form" class="custom-method-form">
+                <p class="eyebrow">CREA TU PLAN</p>
+                <h2 id="custom-method-title">Método personalizado</h2>
+                <label
+                    >Nombre del método
+                    <input id="custom-name" type="text" maxlength="36" placeholder="Ej. Mi plan mensual" required />
+                </label>
+                <div class="custom-fields">
+                    <fieldset class="custom-category">
+                        <legend>Categoría 1</legend>
+                        <label
+                            >Nombre<input
+                                type="text"
+                                id="custom-growth-name"
+                                maxlength="24"
+                                value="Crecimiento"
+                                required /></label
+                        ><label
+                            >Porcentaje (%)<input
+                                type="number"
+                                id="custom-growth"
+                                min="0"
+                                max="100"
+                                step="1"
+                                value="25"
+                                required
+                        /></label>
+                    </fieldset>
+                    <fieldset class="custom-category">
+                        <legend>Categoría 2</legend>
+                        <label
+                            >Nombre<input
+                                type="text"
+                                id="custom-stability-name"
+                                maxlength="24"
+                                value="Estabilidad"
+                                required /></label
+                        ><label
+                            >Porcentaje (%)<input
+                                type="number"
+                                id="custom-stability"
+                                min="0"
+                                max="100"
+                                step="1"
+                                value="15"
+                                required
+                        /></label>
+                    </fieldset>
+                    <fieldset class="custom-category">
+                        <legend>Categoría 3</legend>
+                        <label
+                            >Nombre<input
+                                type="text"
+                                id="custom-essentials-name"
+                                maxlength="24"
+                                value="Esenciales"
+                                required /></label
+                        ><label
+                            >Porcentaje (%)<input
+                                type="number"
+                                id="custom-essentials"
+                                min="0"
+                                max="100"
+                                step="1"
+                                value="50"
+                                required
+                        /></label>
+                    </fieldset>
+                    <fieldset class="custom-category">
+                        <legend>Categoría 4</legend>
+                        <label
+                            >Nombre<input
+                                type="text"
+                                id="custom-rewards-name"
+                                maxlength="24"
+                                value="Recompensas"
+                                required /></label
+                        ><label
+                            >Porcentaje (%)<input
+                                type="number"
+                                id="custom-rewards"
+                                min="0"
+                                max="100"
+                                step="1"
+                                value="10"
+                                required
+                        /></label>
+                    </fieldset>
+                </div>
+                <p id="custom-form-message" class="form-message" aria-live="polite"></p>
+                <div class="custom-method-actions">
+                    <button class="button button-outline" id="cancel-custom-method" type="button">Cancelar</button>
+                    <button class="button button-dark" type="submit">Guardar método <span>↗</span></button>
+                </div>
+            </form>
+        </dialog>
 
-    <dialog class="confirm-reset-dialog" id="confirm-reset-dialog" aria-labelledby="reset-title">
+        <dialog class="confirm-reset-dialog" id="confirm-reset-dialog" aria-labelledby="reset-title">
             <p class="eyebrow">ELIMINACIÓN PERMANENTE</p>
             <h2 id="reset-title">¿Eliminar todos los datos locales?</h2>
             <p>
