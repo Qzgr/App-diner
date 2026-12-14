@@ -216,10 +216,8 @@ window.addEventListener("offline", () => {
 async function startFirebase() {
     try {
         await setPersistence(auth, browserLocalPersistence);
-        startSyncFallback("authentication result");
         getRedirectResult(auth)
             .then(result => {
-                clearSyncFallback();
                 if (result?.user) updateStatus("signed-in", "Google conectó tu cuenta correctamente.", result.user);
             })
             .catch(error => reportSyncError(error, "Google Sign-In"));
