@@ -797,15 +797,15 @@
             if (!syncWatchdogTimer) {
                 syncWatchdogTimer = window.setTimeout(() => {
                     syncWatchdogTimer = null;
-                    window.dispatchEvent(new CustomEvent("moneysplit:cloud-status", {
-                        detail: {
-                            state: "error",
-                            signedIn: Boolean(detail.signedIn),
-                            user: detail.user || "",
-                            message: "Firestore no respondió después de iniciar sesión. Comprueba tu conexión, que la base exista y las reglas de seguridad.",
-                            pending: true,
-                        },
-                    }));
+                    const pill = document.getElementById("open-settings-sync");
+                    const status = document.getElementById("sync-status");
+                    const syncMessage = document.getElementById("sync-message");
+                    if (pill) pill.dataset.syncState = "error";
+                    if (status) status.textContent = "Error de sincronización";
+                    if (syncMessage) {
+                        syncMessage.textContent = "Firestore no respondió después de iniciar sesión. Comprueba tu conexión, que la base exista y las reglas de seguridad.";
+                        syncMessage.classList.add("error");
+                    }
                 }, 15000);
             }
         }
