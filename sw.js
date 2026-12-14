@@ -1,8 +1,8 @@
-const CACHE_NAME = "moneysplit-shell-v13";
+const CACHE_NAME = "moneysplit-shell-v15";
 const APP_SHELL = [
     "./",
     "./index.html",
-    "./styles/style.css",
+    "./styles/style.css?v=20261214",
     "./scripts/app.js",
     "./scripts/firebase-sync.js",
     "./manifest.json",

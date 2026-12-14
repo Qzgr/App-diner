@@ -63,10 +63,7 @@ function clearSyncFallback() {
 function startSyncFallback(operation) {
     clearSyncFallback();
     syncFallbackTimer = window.setTimeout(() => {
-        reportSyncError(
-            { code: "sync-timeout", message: `No llegó respuesta de ${operation}.` },
-            operation,
-        );
+        reportSyncError({ code: "sync-timeout", message: `No llegó respuesta de ${operation}.` }, operation);
     }, 15000);
 }
 
@@ -93,14 +90,19 @@ function reportSyncError(error, operation) {
     console.error(`Firebase ${operation} falló.`, error);
     const code = error?.code || "unknown";
     const messages = {
-        "auth/unauthorized-domain": "El dominio de esta página no está autorizado en Firebase Authentication. Agrega este hostname en Authorized domains.",
-        "auth/operation-not-supported-in-this-environment": "Este navegador bloquea el inicio mediante ventana emergente. Usa la redirección segura.",
-        "auth/popup-blocked": "El navegador bloqueó la ventana de Google. Permite ventanas emergentes y vuelve a intentarlo.",
+        "auth/unauthorized-domain":
+            "El dominio de esta página no está autorizado en Firebase Authentication. Agrega este hostname en Authorized domains.",
+        "auth/operation-not-supported-in-this-environment":
+            "Este navegador bloquea el inicio mediante ventana emergente. Usa la redirección segura.",
+        "auth/popup-blocked":
+            "El navegador bloqueó la ventana de Google. Permite ventanas emergentes y vuelve a intentarlo.",
         "auth/popup-closed-by-user": "Se cerró el inicio de sesión antes de completarlo.",
         "auth/cancelled-popup-request": "Se canceló el inicio de sesión.",
-        "auth/configuration-not-found": "Firebase no encontró la configuración de autenticación. Revisa los proveedores habilitados.",
+        "auth/configuration-not-found":
+            "Firebase no encontró la configuración de autenticación. Revisa los proveedores habilitados.",
         "auth/invalid-api-key": "La clave API configurada en Firebase no es válida.",
-        "sync-timeout": "Firebase tardó demasiado en responder. Comprueba internet, el dominio autorizado y las reglas de Firestore.",
+        "sync-timeout":
+            "Firebase tardó demasiado en responder. Comprueba internet, el dominio autorizado y las reglas de Firestore.",
         "permission-denied": "Firebase rechazó el acceso. Revisa Authentication y las reglas de Firestore.",
     };
     clearSyncFallback();
@@ -126,13 +128,13 @@ async function writeCurrentData(user = activeUser) {
         let timeoutError;
         await Promise.race([
             setDoc(profilePath(user.uid), {
-            appData,
-            clientUpdatedAt: appData.updatedAt,
-            updatedByDeviceId: appData.updatedByDeviceId || window.MoneySplitSync.getDeviceId(),
-            revision: appData.revision || 0,
-            sectionUpdatedAt: appData.sectionUpdatedAt || {},
-            schemaVersion: 3,
-            updatedAt: serverTimestamp(),
+                appData,
+                clientUpdatedAt: appData.updatedAt,
+                updatedByDeviceId: appData.updatedByDeviceId || window.MoneySplitSync.getDeviceId(),
+                revision: appData.revision || 0,
+                sectionUpdatedAt: appData.sectionUpdatedAt || {},
+                schemaVersion: 3,
+                updatedAt: serverTimestamp(),
             }),
             new Promise((_, reject) => {
                 timeoutError = new Error("Timeout al escribir en Firestore");
@@ -265,7 +267,10 @@ async function startFirebase() {
                         }
                         if (snapshot.metadata.fromCache) {
                             if (!navigator.onLine) {
-                                updateStatus("offline", "Sin conexión. Los cambios quedan guardados en este dispositivo.");
+                                updateStatus(
+                                    "offline",
+                                    "Sin conexión. Los cambios quedan guardados en este dispositivo.",
+                                );
                             }
                             return;
                         }
