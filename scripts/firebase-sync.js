@@ -44,6 +44,14 @@ let lastSyncAt = 0;
 let currentConflict = "";
 let suppressRemoteApply = false;
 let syncFallbackTimer = null;
+let authSyncWatchdog = null;
+
+function clearAuthSyncWatchdog() {
+    if (authSyncWatchdog) {
+        window.clearTimeout(authSyncWatchdog);
+        authSyncWatchdog = null;
+    }
+}
 
 function clearSyncFallback() {
     if (syncFallbackTimer) {
@@ -136,6 +144,7 @@ async function writeCurrentData(user = activeUser) {
         pendingLocal = false;
         lastSyncAt = Date.now();
         window.MoneySplitSync.markSynced();
+        clearAuthSyncWatchdog();
         updateStatus("synced", "Tus datos se sincronizaron con la cuenta privada.");
     } catch (error) {
         reportSyncError(error, "write");
@@ -235,12 +244,20 @@ async function startFirebase() {
                 }
 
                 updateStatus("signed-in", "Cuenta conectada. Preparando sincronización.");
+                clearAuthSyncWatchdog();
+                authSyncWatchdog = window.setTimeout(() => {
+                    updateStatus(
+                        "error",
+                        "Firestore no respondió después de iniciar sesión. Comprueba tu conexión, las reglas y que la base Firestore exista.",
+                    );
+                }, 15000);
                 startSyncFallback("Firestore listener");
                 unsubscribeProfile = onSnapshot(
                     profilePath(user.uid),
                     { includeMetadataChanges: true },
                     snapshot => {
                         clearSyncFallback();
+                        clearAuthSyncWatchdog();
                         if (suppressRemoteApply) {
                             updateStatus(
                                 "signed-in",
@@ -298,7 +315,10 @@ async function startFirebase() {
                             );
                         }
                     },
-                    error => reportSyncError(error, "listen"),
+                    error => {
+                        clearAuthSyncWatchdog();
+                        reportSyncError(error, "listen");
+                    },
                 );
             },
             error => reportSyncError(error, "auth-state"),
