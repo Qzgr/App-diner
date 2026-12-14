@@ -43,6 +43,24 @@ let pendingLocal = false;
 let lastSyncAt = 0;
 let currentConflict = "";
 let suppressRemoteApply = false;
+let syncFallbackTimer = null;
+
+function clearSyncFallback() {
+    if (syncFallbackTimer) {
+        window.clearTimeout(syncFallbackTimer);
+        syncFallbackTimer = null;
+    }
+}
+
+function startSyncFallback(operation) {
+    clearSyncFallback();
+    syncFallbackTimer = window.setTimeout(() => {
+        reportSyncError(
+            { code: "sync-timeout", message: `No llegó respuesta de ${operation}.` },
+            operation,
+        );
+    }, 15000);
+}
 
 const profilePath = userId => doc(db, "users", userId, "private", "moneySplit");
 
@@ -65,13 +83,25 @@ function updateStatus(state, message, user = activeUser, extra = {}) {
 
 function reportSyncError(error, operation) {
     console.error(`Firebase ${operation} falló.`, error);
+    const code = error?.code || "unknown";
+    const messages = {
+        "auth/unauthorized-domain": "El dominio de esta página no está autorizado en Firebase Authentication. Agrega este hostname en Authorized domains.",
+        "auth/operation-not-supported-in-this-environment": "Este navegador bloquea el inicio mediante ventana emergente. Usa la redirección segura.",
+        "auth/popup-blocked": "El navegador bloqueó la ventana de Google. Permite ventanas emergentes y vuelve a intentarlo.",
+        "auth/popup-closed-by-user": "Se cerró el inicio de sesión antes de completarlo.",
+        "auth/cancelled-popup-request": "Se canceló el inicio de sesión.",
+        "auth/configuration-not-found": "Firebase no encontró la configuración de autenticación. Revisa los proveedores habilitados.",
+        "auth/invalid-api-key": "La clave API configurada en Firebase no es válida.",
+        "sync-timeout": "Firebase tardó demasiado en responder. Comprueba internet, el dominio autorizado y las reglas de Firestore.",
+        "permission-denied": "Firebase rechazó el acceso. Revisa Authentication y las reglas de Firestore.",
+    };
+    clearSyncFallback();
     const message =
-        error.code === "permission-denied"
-            ? "Firebase rechazó el acceso. Revisa las reglas de Firestore del README."
-            : error.code === "unavailable" || !navigator.onLine
-              ? "Sin conexión. Los cambios siguen guardados en este dispositivo."
-              : "No se pudo completar la sincronización. Inténtalo de nuevo más tarde.";
-    updateStatus(error.code === "unavailable" || !navigator.onLine ? "offline" : "error", message);
+        messages[code] ||
+        (code === "unavailable" || !navigator.onLine
+            ? "Sin conexión. Los cambios siguen guardados en este dispositivo."
+            : `No se pudo completar la sincronización (${code}). Inténtalo de nuevo más tarde.`);
+    updateStatus(code === "unavailable" || !navigator.onLine ? "offline" : "error", message);
 }
 
 async function writeCurrentData(user = activeUser) {
@@ -84,7 +114,10 @@ async function writeCurrentData(user = activeUser) {
     updateStatus("syncing");
     try {
         const appData = window.MoneySplitSync.getState();
-        await setDoc(profilePath(user.uid), {
+        startSyncFallback("Firestore write");
+        let timeoutError;
+        await Promise.race([
+            setDoc(profilePath(user.uid), {
             appData,
             clientUpdatedAt: appData.updatedAt,
             updatedByDeviceId: appData.updatedByDeviceId || window.MoneySplitSync.getDeviceId(),
@@ -92,7 +125,14 @@ async function writeCurrentData(user = activeUser) {
             sectionUpdatedAt: appData.sectionUpdatedAt || {},
             schemaVersion: 3,
             updatedAt: serverTimestamp(),
-        });
+            }),
+            new Promise((_, reject) => {
+                timeoutError = new Error("Timeout al escribir en Firestore");
+                timeoutError.code = "sync-timeout";
+                window.setTimeout(() => reject(timeoutError), 15000);
+            }),
+        ]);
+        clearSyncFallback();
         pendingLocal = false;
         lastSyncAt = Date.now();
         window.MoneySplitSync.markSynced();
@@ -123,6 +163,11 @@ window.addEventListener("moneysplit:data-changed", event => {
 window.addEventListener("moneysplit:sign-in", async () => {
     try {
         updateStatus("syncing", "Abriendo el acceso seguro de Google.", null);
+        const hostedOnGitHubPages = location.hostname.endsWith("github.io");
+        if (hostedOnGitHubPages) {
+            await signInWithRedirect(auth, googleProvider);
+            return;
+        }
         await signInWithPopup(auth, googleProvider);
     } catch (error) {
         if (error.code === "auth/popup-blocked" || error.code === "auth/operation-not-supported-in-this-environment") {
@@ -171,7 +216,13 @@ window.addEventListener("offline", () => {
 async function startFirebase() {
     try {
         await setPersistence(auth, browserLocalPersistence);
-        getRedirectResult(auth).catch(error => reportSyncError(error, "Google Sign-In"));
+        startSyncFallback("authentication result");
+        getRedirectResult(auth)
+            .then(result => {
+                clearSyncFallback();
+                if (result?.user) updateStatus("signed-in", "Google conectó tu cuenta correctamente.", result.user);
+            })
+            .catch(error => reportSyncError(error, "Google Sign-In"));
         onAuthStateChanged(
             auth,
             user => {
@@ -186,10 +237,12 @@ async function startFirebase() {
                 }
 
                 updateStatus("signed-in", "Cuenta conectada. Preparando sincronización.");
+                startSyncFallback("Firestore listener");
                 unsubscribeProfile = onSnapshot(
                     profilePath(user.uid),
                     { includeMetadataChanges: true },
                     snapshot => {
+                        clearSyncFallback();
                         if (suppressRemoteApply) {
                             updateStatus(
                                 "signed-in",

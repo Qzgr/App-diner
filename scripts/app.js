@@ -5,6 +5,7 @@
     const DEVICE_KEY = "moneysplit-device-id-v1";
     const SNAPSHOT_KEY = "moneysplit-sync-snapshots-v1";
     const LAST_SYNC_KEY = "moneysplit-last-sync-v1";
+    const EXPENSES_KEY = "moneysplit-expenses-v1";
     const allocationKeys = ["growth", "stability", "essentials", "rewards"];
     const sectionNames = ["income", "preferences", "history", "accounts", "customMethods", "theme", "onboarding"];
 
@@ -135,6 +136,8 @@
         updatedAt: 0,
     };
     let data = loadData();
+    let expenses = loadExpenses();
+    let activeSummaryPeriod = "day";
     let toastTimer;
 
     const incomeInput = document.getElementById("income-input");
@@ -146,6 +149,34 @@
     const drawerToggle = document.getElementById("menu-toggle");
     const backdrop = document.getElementById("drawer-backdrop");
     const toast = document.getElementById("toast");
+
+    function loadExpenses() {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(EXPENSES_KEY) || "[]");
+            if (!Array.isArray(parsed)) return [];
+            return parsed
+                .filter(expense => expense && typeof expense.id === "string"
+                    && Number.isFinite(expense.amount) && expense.amount > 0
+                    && typeof expense.category === "string"
+                    && typeof expense.date === "string")
+                .slice(0, 500);
+        } catch (error) {
+            console.error("No se pudieron cargar los gastos locales.", error);
+            return [];
+        }
+    }
+
+    function saveExpenses() {
+        try {
+            localStorage.setItem(EXPENSES_KEY, JSON.stringify(expenses));
+            window.dispatchEvent(new CustomEvent("moneysplit:data-changed", { detail: { ...data } }));
+            return true;
+        } catch (error) {
+            console.error("No se pudieron guardar los gastos.", error);
+            showToast("No se pudo guardar el gasto. Revisa el almacenamiento.");
+            return false;
+        }
+    }
 
     function loadData() {
         try {
@@ -344,6 +375,34 @@
         return getMethods().find(method => method.id === data.activeMethod) || builtInMethods[0];
     }
 
+    function formatCompactMoney(amount, currency = data.currency) {
+        if (!Number.isFinite(amount)) return formatMoney(0, currency);
+        const absolute = Math.abs(amount);
+        if (absolute < 100000) return formatMoney(amount, currency);
+
+        const symbol = new Intl.NumberFormat("es-MX", {
+            style: "currency",
+            currency,
+            maximumFractionDigits: 0,
+        }).formatToParts(0).find(part => part.type === "currency")?.value || "$";
+        const sign = amount < 0 ? "-" : "";
+        const scales = [
+            { value: 1000000000000, suffix: "T" },
+            { value: 1000000000, suffix: "MM" },
+            { value: 1000000, suffix: "M" },
+            { value: 1000, suffix: "K" },
+        ];
+        const scale = scales.find(item => absolute >= item.value);
+        if (!scale) {
+            return `${sign}${symbol}${new Intl.NumberFormat("es-MX", { maximumFractionDigits: 1 }).format(absolute)}`;
+        }
+        const scaled = absolute / scale.value;
+        const rounded = new Intl.NumberFormat("en-US", {
+            maximumFractionDigits: scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2,
+        }).format(scaled);
+        return `${sign}${symbol}${rounded} ${scale.suffix}`;
+    }
+
     function formatMoney(amount, currency = data.currency) {
         return new Intl.NumberFormat("es-MX", {
             style: "currency",
@@ -377,11 +436,11 @@
             row.innerHTML = `<span class="allocation-dot ${info.color}"></span>
                 <span class="allocation-name"><strong>${escapeHTML(label)}</strong><small>${escapeHTML(info.description)}</small></span>
                 <span class="allocation-percent">${percentage}%</span>
-                <strong class="allocation-amount">${formatMoney(amount)}</strong>`;
+                <strong class="allocation-amount" title="${formatMoney(amount)}">${formatCompactMoney(amount)}</strong>`;
             allocationList.append(row);
         });
 
-        document.getElementById("distribution-total").textContent = income ? formatMoney(income) : "—";
+        document.getElementById("distribution-total").textContent = income ? formatCompactMoney(income) : "—";
         renderTransfers(income);
     }
 
@@ -419,10 +478,10 @@
                     const principal = transfer + account.openingBalance;
                     const projectedBalance = principal * (1 + account.annualRate / 100);
                     const estimatedYield = projectedBalance - principal;
-                    return `<div class="transfer-row"><span class="transfer-account-label"><strong>${escapeHTML(account.name)}</strong><small>${escapeHTML(account.type)} · ${escapeHTML(accountPurposes[account.purpose])} · ${share}% de ${escapeHTML(institution)}</small></span><span class="transfer-value"><small>${account.allocation}%</small><strong>${formatMoney(transfer)}</strong></span><span class="account-yield"><small>${account.annualRate.toFixed(2)}% anual</small><strong>${formatMoney(projectedBalance)}</strong><small>Proyección 12 meses · +${formatMoney(estimatedYield)}</small></span></div>`;
+                    return `<div class="transfer-row"><span class="transfer-account-label"><strong>${escapeHTML(account.name)}</strong><small>${escapeHTML(account.type)} · ${escapeHTML(accountPurposes[account.purpose])} · ${share}% de ${escapeHTML(institution)}</small></span><span class="transfer-value"><small>${account.allocation}%</small><strong title="${formatMoney(transfer)}">${formatCompactMoney(transfer)}</strong></span><span class="account-yield"><small>${account.annualRate.toFixed(2)}% anual</small><strong title="${formatMoney(projectedBalance)}">${formatCompactMoney(projectedBalance)}</strong><small>Proyección 12 meses · +${formatCompactMoney(estimatedYield)}</small></span></div>`;
                 })
                 .join("");
-            card.innerHTML = `<div class="account-header"><span class="account-logo">${escapeHTML(institution.slice(0, 2).toUpperCase())}</span><div><h3>${escapeHTML(institution)}</h3><span>${institutionTotal.toFixed(1)}% del ingreso</span></div><strong class="account-total">${formatMoney((income * institutionTotal) / 100)}</strong></div><div class="transfer-rows">${details}</div>`;
+            card.innerHTML = `<div class="account-header"><span class="account-logo">${escapeHTML(institution.slice(0, 2).toUpperCase())}</span><div><h3>${escapeHTML(institution)}</h3><span>${institutionTotal.toFixed(1)}% del ingreso</span></div><strong class="account-total" title="${formatMoney((income * institutionTotal) / 100)}">${formatCompactMoney((income * institutionTotal) / 100)}</strong></div><div class="transfer-rows">${details}</div>`;
             accountGrid.append(card);
         });
     }
@@ -508,7 +567,7 @@
             breakdown.textContent = Object.entries(entry.allocations)
                 .map(
                     ([key, percentage]) =>
-                        `${entry.categoryNames?.[key]?.trim() || categoryInfo[key].label} ${formatMoney((entry.income * percentage) / 100, entry.currency)}`,
+                        `${entry.categoryNames?.[key]?.trim() || categoryInfo[key].label} ${formatCompactMoney((entry.income * percentage) / 100, entry.currency)}`,
                 )
                 .join(" · ");
             const details = document.createElement("div");
@@ -520,9 +579,124 @@
             dateSpan.textContent = dateLabel;
             row.append(dateSpan);
             const total = document.createElement("strong");
-            total.textContent = formatMoney(entry.income, entry.currency || data.currency);
+            total.textContent = formatCompactMoney(entry.income, entry.currency || data.currency);
+            total.title = formatMoney(entry.income, entry.currency || data.currency);
             row.append(total);
             historyList.append(row);
+        });
+    }
+
+    function getOpeningBalanceTotal() {
+        if (data.accountMode === "single") return Number(data.singleAccount?.openingBalance) || 0;
+        return data.accounts.reduce((total, account) => total + (Number(account.openingBalance) || 0), 0);
+    }
+
+    function getSavedIncomeTotal() {
+        return data.history.reduce((total, entry) => total + (Number(entry.income) || 0), 0);
+    }
+
+    function getExpenseTotal(items = expenses) {
+        return items.reduce((total, expense) => total + (Number(expense.amount) || 0), 0);
+    }
+
+    function getPeriodBounds(period) {
+        const now = new Date();
+        const start = new Date(now);
+        const end = new Date(now);
+        start.setHours(0, 0, 0, 0);
+        end.setHours(23, 59, 59, 999);
+
+        if (period === "week") {
+            const day = (start.getDay() + 6) % 7;
+            start.setDate(start.getDate() - day);
+            end.setTime(start.getTime());
+            end.setDate(end.getDate() + 6);
+            end.setHours(23, 59, 59, 999);
+        } else if (period === "month") {
+            start.setDate(1);
+            end.setMonth(end.getMonth() + 1, 0);
+            end.setHours(23, 59, 59, 999);
+        } else if (period === "year") {
+            start.setMonth(0, 1);
+            end.setMonth(11, 31);
+            end.setHours(23, 59, 59, 999);
+        }
+        return { start, end };
+    }
+
+    function dateInPeriod(dateValue, period) {
+        const date = new Date(dateValue.length === 10 ? `${dateValue}T12:00:00` : dateValue);
+        if (Number.isNaN(date.getTime())) return false;
+        const { start, end } = getPeriodBounds(period);
+        return date >= start && date <= end;
+    }
+
+    function renderExpenseAccounts() {
+        const select = document.getElementById("expense-account");
+        if (!select) return;
+        select.replaceChildren();
+        select.add(new Option("Sin cuenta específica", ""));
+        const accounts = data.accountMode === "single"
+            ? [{ ...data.singleAccount, id: data.singleAccount.id }]
+            : data.accounts;
+        accounts.forEach(account => {
+            select.add(new Option(account.name || account.institution, account.id));
+        });
+    }
+
+    function renderExpenses() {
+        const list = document.getElementById("expense-list");
+        if (!list) return;
+        list.replaceChildren();
+        if (!expenses.length) {
+            list.innerHTML = '<p class="empty-history">Todavía no has registrado gastos.</p>';
+            return;
+        }
+        [...expenses].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt).forEach(expense => {
+            const row = document.createElement("article");
+            row.className = "expense-row";
+            const date = new Date(`${expense.date}T12:00:00`);
+            const dateLabel = Number.isNaN(date.getTime())
+                ? expense.date
+                : new Intl.DateTimeFormat("es-MX", { dateStyle: "medium" }).format(date);
+            row.innerHTML = `<div class="expense-row-main"><span class="expense-category-icon">−</span><div><strong>${escapeHTML(expense.category)}</strong><small>${escapeHTML(expense.note || expense.accountName || "Sin nota")}</small></div></div><div class="expense-row-meta"><span>${dateLabel}</span><strong title="${formatMoney(expense.amount, expense.currency || data.currency)}">${formatCompactMoney(expense.amount, expense.currency || data.currency)}</strong><button class="remove-expense" type="button" data-expense-id="${escapeHTML(expense.id)}" aria-label="Eliminar gasto">×</button></div>`;
+            list.append(row);
+        });
+    }
+
+    function renderBalance() {
+        const opening = getOpeningBalanceTotal();
+        const savedIncome = getSavedIncomeTotal();
+        const totalExpenses = getExpenseTotal();
+        const available = opening + savedIncome - totalExpenses;
+        document.getElementById("available-balance").textContent = formatCompactMoney(available);
+        document.getElementById("balance-income").textContent = formatCompactMoney(opening + savedIncome);
+        document.getElementById("balance-expenses").textContent = formatCompactMoney(totalExpenses);
+
+        const periodEntries = data.history.filter(entry => dateInPeriod(entry.date, activeSummaryPeriod));
+        const periodExpenses = expenses.filter(expense => dateInPeriod(expense.date, activeSummaryPeriod));
+        const periodIncome = periodEntries.reduce((total, entry) => total + (Number(entry.income) || 0), 0);
+        const periodExpense = getExpenseTotal(periodExpenses);
+        document.getElementById("period-income").textContent = formatCompactMoney(periodIncome);
+        document.getElementById("period-expenses").textContent = formatCompactMoney(periodExpense);
+        document.getElementById("period-balance").textContent = formatCompactMoney(periodIncome - periodExpense);
+
+        const periodLabels = { day: "Resumen diario", week: "Resumen semanal", month: "Resumen mensual", year: "Resumen anual" };
+        document.getElementById("period-title").textContent = periodLabels[activeSummaryPeriod];
+
+        const breakdown = document.getElementById("period-category-breakdown");
+        breakdown.replaceChildren();
+        const categories = new Map();
+        periodExpenses.forEach(expense => categories.set(expense.category, (categories.get(expense.category) || 0) + expense.amount));
+        if (!categories.size) {
+            breakdown.innerHTML = '<p class="empty-history">No hay gastos en este periodo.</p>';
+            return;
+        }
+        [...categories.entries()].sort((a, b) => b[1] - a[1]).forEach(([category, amount]) => {
+            const row = document.createElement("div");
+            row.className = "category-breakdown-row";
+            row.innerHTML = `<span>${escapeHTML(category)}</span><strong title="${formatMoney(amount)}">${formatCompactMoney(amount)}</strong>`;
+            breakdown.append(row);
         });
     }
 
@@ -537,7 +711,19 @@
             else link.removeAttribute("aria-current");
         });
         if (pageName === "library") renderMethods();
-        document.title = `${pageName === "calculator" ? "Calculadora" : pageName === "library" ? "Biblioteca" : "Configuración"} — MoneySplit`;
+        if (pageName === "expenses") {
+            renderExpenseAccounts();
+            renderExpenses();
+        }
+        if (pageName === "balance") renderBalance();
+        const pageTitles = {
+            calculator: "Entradas",
+            expenses: "Gastos",
+            balance: "Balance y resúmenes",
+            library: "Biblioteca",
+            settings: "Configuración",
+        };
+        document.title = `${pageTitles[pageName] || "MoneySplit"} — MoneySplit`;
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -555,13 +741,16 @@
         data.currency = currency;
         currencySelect.value = currency;
         document.getElementById("settings-currency").value = currency;
-        document.getElementById("currency-symbol").textContent =
-            new Intl.NumberFormat("es-MX", { style: "currency", currency, maximumFractionDigits: 0 })
+        const currencySymbol = new Intl.NumberFormat("es-MX", { style: "currency", currency, maximumFractionDigits: 0 })
                 .formatToParts(0)
                 .find(part => part.type === "currency")?.value || "$";
+        document.getElementById("currency-symbol").textContent = currencySymbol;
+        document.getElementById("expense-currency-symbol").textContent = currencySymbol;
         saveData();
         renderAllocations();
         renderHistory();
+        renderExpenses();
+        renderBalance();
     }
 
     function applyTheme(theme) {
@@ -732,7 +921,9 @@
         if (resetConfirmation.value.trim() !== "ELIMINAR") return;
 
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(EXPENSES_KEY);
         localStorage.removeItem("theme-dark");
+        expenses = [];
         data = normalizeData({});
         window.dispatchEvent(new CustomEvent("moneysplit:local-reset"));
 
@@ -744,6 +935,9 @@
         renderHistory();
         renderMethods();
         renderAccountSettings();
+        renderExpenseAccounts();
+        renderExpenses();
+        renderBalance();
 
         resetDialog.close();
         setPage("calculator");
@@ -764,7 +958,12 @@
 
     incomeInput.addEventListener("input", () => {
         const value = Number(incomeInput.value);
-        data.income = incomeInput.value === "" || !Number.isFinite(value) || value < 0 ? "" : incomeInput.value;
+        if (Number.isFinite(value) && value > 1000000000) {
+            incomeInput.value = "1000000000";
+        }
+        data.income = incomeInput.value === "" || !Number.isFinite(value) || value < 0
+            ? ""
+            : String(Math.min(value, 1000000000));
         saveData();
         renderAllocations();
     });
@@ -783,6 +982,8 @@
             saveData();
             renderAccountSettings();
             renderAllocations();
+            renderExpenseAccounts();
+            renderBalance();
         }),
     );
     document.getElementById("add-account").addEventListener("click", () => {
@@ -804,6 +1005,8 @@
         saveData();
         renderAccountSettings();
         renderAllocations();
+        renderExpenseAccounts();
+        renderBalance();
     });
     const accountsList = document.getElementById("accounts-list");
     accountsList.addEventListener("input", event => {
@@ -826,6 +1029,8 @@
         account[property] = value;
         saveData();
         renderAllocations();
+        renderExpenseAccounts();
+        renderBalance();
     });
     accountsList.addEventListener("change", event => {
         const field = event.target.closest("[data-account-field]");
@@ -913,8 +1118,123 @@
         data.history = data.history.slice(0, 50);
         if (saveData()) {
             renderHistory();
+            renderBalance();
             showToast("Distribución guardada en tu historial.");
         }
+    });
+
+    const expenseAmount = document.getElementById("expense-amount");
+    document.querySelectorAll("[data-expense-key]").forEach(button => {
+        button.addEventListener("click", () => {
+            const key = button.dataset.expenseKey;
+            let value = expenseAmount.value || "";
+            if (key === "back") value = value.slice(0, -1);
+            else if (key === ".") {
+                if (!value.includes(".")) value = value ? `${value}.` : "0.";
+            } else if (key === "0" && value === "0") value = "0";
+            else value = value === "0" ? key : `${value}${key}`;
+            expenseAmount.value = value;
+        });
+    });
+
+    document.getElementById("expense-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const amount = Number(expenseAmount.value);
+        if (!Number.isFinite(amount) || amount <= 0) {
+            showToast("Ingresa un monto mayor a cero.");
+            expenseAmount.focus();
+            return;
+        }
+        const date = document.getElementById("expense-date").value;
+        if (!date) {
+            showToast("Selecciona la fecha del gasto.");
+            return;
+        }
+        const accountSelect = document.getElementById("expense-account");
+        const accountId = accountSelect.value;
+        const accountName = accountId
+            ? accountSelect.options[accountSelect.selectedIndex]?.text || ""
+            : "";
+        expenses.unshift({
+            id: globalThis.crypto?.randomUUID?.() || `expense-${Date.now()}`,
+            amount,
+            category: document.getElementById("expense-category").value,
+            date,
+            note: document.getElementById("expense-note").value.trim(),
+            accountId,
+            accountName,
+            currency: data.currency,
+            createdAt: Date.now(),
+        });
+        expenses = expenses.slice(0, 500);
+        if (saveExpenses()) {
+            expenseAmount.value = "";
+            document.getElementById("expense-note").value = "";
+            renderExpenses();
+            renderBalance();
+            showToast("Gasto registrado.");
+        }
+    });
+
+    const expenseConfirmDialog = document.getElementById("expense-confirm-dialog");
+    let pendingExpenseDelete = null;
+
+    function openExpenseConfirmation(type, expenseId = null) {
+        pendingExpenseDelete = { type, expenseId };
+        const title = document.getElementById("expense-confirm-title");
+        const copy = document.getElementById("expense-confirm-copy");
+        if (type === "all") {
+            title.textContent = "¿Eliminar todos los gastos?";
+            copy.textContent = `Se eliminarán los ${expenses.length} gastos registrados. Esta acción no se puede deshacer.`;
+        } else {
+            title.textContent = "¿Eliminar este gasto?";
+            copy.textContent = "Esta acción eliminará el movimiento seleccionado.";
+        }
+        expenseConfirmDialog.showModal();
+    }
+
+    document.getElementById("expense-list").addEventListener("click", event => {
+        const button = event.target.closest("[data-expense-id]");
+        if (!button) return;
+        openExpenseConfirmation("one", button.dataset.expenseId);
+    });
+
+    document.getElementById("clear-expenses").addEventListener("click", () => {
+        if (!expenses.length) {
+            showToast("No hay gastos para borrar.");
+            return;
+        }
+        openExpenseConfirmation("all");
+    });
+
+    document.getElementById("cancel-expense-delete").addEventListener("click", () => {
+        pendingExpenseDelete = null;
+        expenseConfirmDialog.close();
+    });
+
+    document.getElementById("confirm-expense-delete").addEventListener("click", () => {
+        if (!pendingExpenseDelete) return;
+        const deleteType = pendingExpenseDelete.type;
+        if (deleteType === "all") {
+            expenses = [];
+        } else {
+            expenses = expenses.filter(expense => expense.id !== pendingExpenseDelete.expenseId);
+        }
+        pendingExpenseDelete = null;
+        expenseConfirmDialog.close();
+        if (saveExpenses()) {
+            renderExpenses();
+            renderBalance();
+            showToast(deleteType === "all" ? "Gastos eliminados." : "Gasto eliminado.");
+        }
+    });
+
+    document.querySelectorAll("[data-period]").forEach(button => {
+        button.addEventListener("click", () => {
+            activeSummaryPeriod = button.dataset.period;
+            document.querySelectorAll("[data-period]").forEach(item => item.classList.toggle("active", item === button));
+            renderBalance();
+        });
     });
 
     document.getElementById("clear-history").addEventListener("click", () => {
@@ -925,6 +1245,7 @@
         data.history = [];
         if (saveData()) {
             renderHistory();
+            renderBalance();
             showToast("Historial eliminado.");
         }
     });
@@ -1194,6 +1515,15 @@
             );
         },
     };
+
+    document.getElementById("expense-date").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("expense-currency-symbol").textContent =
+        new Intl.NumberFormat("es-MX", { style: "currency", currency: data.currency, maximumFractionDigits: 0 })
+            .formatToParts(0)
+            .find(part => part.type === "currency")?.value || "$";
+    renderExpenseAccounts();
+    renderExpenses();
+    renderBalance();
 
     let firebaseImport;
     function loadFirebaseIntegration() {

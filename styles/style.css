@@ -22,11 +22,26 @@
 * {
     box-sizing: border-box;
 }
+.account-total,
+.transfer-value strong,
+.account-yield strong,
+.allocation-amount,
+.history-row > strong,
+.expense-row-meta strong,
+.balance-hero h2,
+.period-metrics strong,
+.category-breakdown-row strong {
+    font-variant-numeric: tabular-nums;
+}
 html {
     min-width: 320px;
+    max-width: 100%;
+    overflow-x: clip;
     scroll-behavior: smooth;
 }
 body {
+    max-width: 100%;
+    overflow-x: clip;
     min-height: 100vh;
     margin: 0;
     background: var(--bg);
@@ -60,10 +75,10 @@ summary:focus-visible {
     position: sticky;
     z-index: 20;
     top: 0;
-    display: flex;
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) auto;
     height: 74px;
     align-items: center;
-    justify-content: space-between;
     padding: 0 max(28px, calc((100% - 1120px) / 2));
     border-bottom: 1px solid rgba(225, 232, 224, 0.8);
     background: color-mix(in srgb, var(--bg) 88%, transparent);
@@ -124,20 +139,22 @@ summary:focus-visible {
     stroke-linejoin: round;
 }
 .menu-button {
-    position: absolute;
-    left: max(28px, calc((100% - 1120px) / 2));
+    position: relative;
+    left: auto;
 }
 .brand {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
+    position: relative;
+    left: auto;
+    justify-self: center;
+    transform: none;
 }
 .topbar-actions {
-    position: absolute;
-    right: max(28px, calc((100% - 1120px) / 2));
+    position: relative;
+    right: auto;
     display: flex;
     align-items: center;
     gap: 17px;
+    justify-self: end;
 }
 .sync-pill {
     display: inline-flex;
@@ -465,7 +482,11 @@ h3 {
     font-size: 18px;
 }
 .amount-field input {
+    font-size: 24px;
     width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
     min-width: 0;
     border: 0;
     outline: 0;
@@ -570,8 +591,17 @@ h3 {
     text-align: right;
 }
 .allocation-amount {
+    min-width: 0;
+    overflow: hidden;
     font-size: 12px;
     text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.distribution-total strong {
+    max-width: 75%;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
 }
 .distribution-total {
@@ -668,6 +698,9 @@ h3 {
     font-size: 10px;
 }
 .account-total {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
     margin-left: auto;
     font-size: 13px;
     white-space: nowrap;
@@ -712,6 +745,9 @@ h3 {
     gap: 9px;
 }
 .transfer-value strong {
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
     min-width: 72px;
     font-size: 11px;
     text-align: right;
@@ -722,7 +758,10 @@ h3 {
     text-align: right;
 }
 .account-yield strong {
+    max-width: 130px;
+    overflow: hidden;
     font-size: 10px;
+    text-overflow: ellipsis;
     white-space: nowrap;
 }
 .account-yield small:last-child {
@@ -805,6 +844,9 @@ h3 {
     color: var(--muted);
 }
 .history-row > strong {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-size: 12px;
 }
 .save-distribution-row {
@@ -1611,11 +1653,12 @@ summary {
 }
 @media (max-width: 700px) {
     .topbar {
+        grid-template-columns: 38px minmax(0, 1fr) auto;
         height: 64px;
         padding: 0 17px;
     }
     .menu-button {
-        left: 17px;
+        left: auto;
         width: 38px;
         height: 38px;
     }
@@ -1629,7 +1672,7 @@ summary {
         font-size: 19px;
     }
     .topbar-actions {
-        right: 17px;
+        right: auto;
         gap: 9px;
     }
     .sync-pill {
@@ -1918,7 +1961,63 @@ summary {
     background: var(--surface);
 }
 
+@media (max-width: 480px) {
+    .topbar-actions {
+        gap: 6px;
+    }
+    .sync-pill {
+        width: 31px;
+        justify-content: center;
+        padding: 0;
+    }
+    .offline-label {
+        display: none;
+    }
+    .brand {
+        min-width: 28px;
+    }
+    .account-header {
+        align-items: flex-start;
+    }
+    .account-header > div {
+        min-width: 0;
+    }
+    .account-header h3,
+    .account-header div > span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .account-total {
+        max-width: 38%;
+        font-size: 11px;
+    }
+    .transfer-row {
+        grid-template-columns: minmax(0, 1fr) minmax(92px, max-content);
+    }
+    .transfer-value {
+        min-width: 92px;
+        justify-content: flex-end;
+    }
+    .transfer-value strong {
+        max-width: 92px;
+        min-width: 0;
+        font-size: 10px;
+    }
+    .account-yield {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+    .account-yield strong {
+        max-width: 100%;
+        margin-left: auto;
+    }
+}
+
 @media (max-width: 380px) {
+    .topbar-actions {
+        gap: 5px;
+    }
     .brand > span:last-child {
         display: none;
     }
@@ -1980,6 +2079,23 @@ summary {
     opacity: 0.45;
     cursor: not-allowed;
 }
+.expense-confirm-dialog {
+    width: min(390px, calc(100vw - 28px));
+    max-height: calc(100vh - 28px);
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: 0 24px 70px rgba(7, 18, 12, .24);
+    color: var(--text);
+    text-align: left;
+}
+.expense-confirm-dialog::backdrop { background: rgba(7, 18, 12, .58); backdrop-filter: blur(4px); }
+.expense-confirm-icon { display: grid; width: 46px; height: 46px; place-items: center; margin-bottom: 16px; border-radius: 14px; background: var(--orange-soft); color: var(--orange); font-size: 25px; }
+.expense-confirm-dialog h2 { margin: 0 0 8px; font-size: 20px; }
+.expense-confirm-dialog > p:not(.eyebrow) { margin: 0; color: var(--muted); font-size: 12px; }
+.expense-confirm-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 22px; }
+
 .confirm-reset-dialog {
     width: min(440px, calc(100vw - 28px));
     max-height: calc(100vh - 28px);
@@ -2052,6 +2168,58 @@ summary {
     .local-data-settings .button {
         width: 100%;
     }
+}
+
+.expense-layout { display: grid; grid-template-columns: .82fr 1.18fr; gap: 18px; }
+.expense-entry, .expense-list-card { padding: 22px; }
+.expense-entry form { margin-top: 18px; }
+.expense-amount-field { display: flex; height: 70px; align-items: center; gap: 10px; padding: 0 15px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-soft); }
+.expense-amount-field span { color: var(--green); font: 800 22px Manrope, sans-serif; }
+.expense-amount-field input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font: 800 31px Manrope, sans-serif; }
+.expense-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 10px 0 14px; }
+.expense-keypad button { min-height: 42px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-soft); color: var(--text); font-size: 15px; cursor: pointer; }
+.expense-keypad button:hover { border-color: var(--green); color: var(--green); }
+.expense-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.expense-fields label { display: grid; gap: 5px; color: var(--muted); font-size: 10px; font-weight: 700; }
+.expense-fields input, .expense-fields select { width: 100%; min-width: 0; height: 39px; padding: 0 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--text); }
+.expense-submit { width: 100%; margin-top: 13px; }
+.expense-list { display: grid; gap: 8px; margin-top: 12px; }
+.expense-row { display: flex; min-height: 68px; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
+.expense-row-main { display: flex; min-width: 0; align-items: center; gap: 9px; }
+.expense-row-main div { display: grid; min-width: 0; }
+.expense-row-main strong { font-size: 12px; }
+.expense-row-main small { overflow: hidden; max-width: 220px; color: var(--muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.expense-category-icon { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 10px; background: var(--orange-soft); color: var(--orange); font-size: 19px; }
+.expense-row-meta { display: grid; grid-template-columns: auto auto 30px; align-items: center; gap: 8px; text-align: right; }
+.expense-row-meta span { color: var(--muted); font-size: 9px; }
+.expense-row-meta strong { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.remove-expense { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--muted); cursor: pointer; }
+.balance-hero { display: flex; min-height: 150px; align-items: center; justify-content: space-between; margin-bottom: 14px; padding: 24px; }
+.balance-hero h2 { max-width: 100%; margin: 0; overflow: hidden; color: var(--green); font-size: 34px; text-overflow: ellipsis; white-space: nowrap; }
+.balance-breakdown { display: grid; min-width: 220px; gap: 8px; }
+.balance-breakdown span { display: flex; justify-content: space-between; gap: 20px; color: var(--muted); font-size: 11px; }
+.balance-breakdown strong { color: var(--text); }
+.period-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 14px 0; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
+.period-tabs button { min-height: 38px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; }
+.period-tabs button.active { border-color: var(--line); background: var(--surface); color: var(--green); box-shadow: 0 3px 9px rgba(0,0,0,.06); }
+.summary-period { padding: 22px; }
+.period-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 16px; }
+.period-metrics div { display: grid; gap: 5px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
+.period-metrics span { color: var(--muted); font-size: 10px; }
+.period-metrics strong { max-width: 100%; overflow: hidden; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.category-breakdown { display: grid; gap: 7px; margin-top: 12px; }
+.category-breakdown-row { display: flex; justify-content: space-between; padding: 9px 11px; border-bottom: 1px solid var(--line); font-size: 11px; }
+.category-breakdown-row:last-child { border-bottom: 0; }
+
+@media (max-width: 700px) {
+    .expense-layout { grid-template-columns: 1fr; }
+    .expense-entry, .expense-list-card, .summary-period { padding: 17px; }
+    .expense-fields { grid-template-columns: 1fr; }
+    .expense-row { align-items: flex-start; flex-direction: column; }
+    .expense-row-meta { width: 100%; grid-template-columns: 1fr auto 30px; }
+    .balance-hero { align-items: flex-start; flex-direction: column; gap: 18px; }
+    .balance-breakdown { width: 100%; min-width: 0; }
+    .period-metrics { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
