@@ -256,8 +256,6 @@ async function startFirebase() {
                     profilePath(user.uid),
                     { includeMetadataChanges: true },
                     snapshot => {
-                        clearSyncFallback();
-                        clearAuthSyncWatchdog();
                         if (suppressRemoteApply) {
                             updateStatus(
                                 "signed-in",
@@ -265,10 +263,14 @@ async function startFirebase() {
                             );
                             return;
                         }
-                        if (!navigator.onLine && snapshot.metadata.fromCache) {
-                            updateStatus("offline", "Sin conexión. Los cambios quedan guardados en este dispositivo.");
+                        if (snapshot.metadata.fromCache) {
+                            if (!navigator.onLine) {
+                                updateStatus("offline", "Sin conexión. Los cambios quedan guardados en este dispositivo.");
+                            }
                             return;
                         }
+                        clearSyncFallback();
+                        clearAuthSyncWatchdog();
                         if (!snapshot.exists()) {
                             if (snapshot.metadata.fromCache) return;
                             if (!pendingWrite) writeCurrentData(user);
