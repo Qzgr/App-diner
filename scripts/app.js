@@ -138,6 +138,7 @@
     let data = loadData();
     let expenses = loadExpenses();
     let activeSummaryPeriod = "day";
+    let syncWatchdogTimer = null;
     let toastTimer;
 
     const incomeInput = document.getElementById("income-input");
@@ -155,10 +156,15 @@
             const parsed = JSON.parse(localStorage.getItem(EXPENSES_KEY) || "[]");
             if (!Array.isArray(parsed)) return [];
             return parsed
-                .filter(expense => expense && typeof expense.id === "string"
-                    && Number.isFinite(expense.amount) && expense.amount > 0
-                    && typeof expense.category === "string"
-                    && typeof expense.date === "string")
+                .filter(
+                    expense =>
+                        expense &&
+                        typeof expense.id === "string" &&
+                        Number.isFinite(expense.amount) &&
+                        expense.amount > 0 &&
+                        typeof expense.category === "string" &&
+                        typeof expense.date === "string",
+                )
                 .slice(0, 500);
         } catch (error) {
             console.error("No se pudieron cargar los gastos locales.", error);
@@ -380,11 +386,14 @@
         const absolute = Math.abs(amount);
         if (absolute < 100000) return formatMoney(amount, currency);
 
-        const symbol = new Intl.NumberFormat("es-MX", {
-            style: "currency",
-            currency,
-            maximumFractionDigits: 0,
-        }).formatToParts(0).find(part => part.type === "currency")?.value || "$";
+        const symbol =
+            new Intl.NumberFormat("es-MX", {
+                style: "currency",
+                currency,
+                maximumFractionDigits: 0,
+            })
+                .formatToParts(0)
+                .find(part => part.type === "currency")?.value || "$";
         const sign = amount < 0 ? "-" : "";
         const scales = [
             { value: 1000000000000, suffix: "T" },
@@ -636,9 +645,8 @@
         if (!select) return;
         select.replaceChildren();
         select.add(new Option("Sin cuenta específica", ""));
-        const accounts = data.accountMode === "single"
-            ? [{ ...data.singleAccount, id: data.singleAccount.id }]
-            : data.accounts;
+        const accounts =
+            data.accountMode === "single" ? [{ ...data.singleAccount, id: data.singleAccount.id }] : data.accounts;
         accounts.forEach(account => {
             select.add(new Option(account.name || account.institution, account.id));
         });
@@ -652,16 +660,18 @@
             list.innerHTML = '<p class="empty-history">Todavía no has registrado gastos.</p>';
             return;
         }
-        [...expenses].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt).forEach(expense => {
-            const row = document.createElement("article");
-            row.className = "expense-row";
-            const date = new Date(`${expense.date}T12:00:00`);
-            const dateLabel = Number.isNaN(date.getTime())
-                ? expense.date
-                : new Intl.DateTimeFormat("es-MX", { dateStyle: "medium" }).format(date);
-            row.innerHTML = `<div class="expense-row-main"><span class="expense-category-icon">−</span><div><strong>${escapeHTML(expense.category)}</strong><small>${escapeHTML(expense.note || expense.accountName || "Sin nota")}</small></div></div><div class="expense-row-meta"><span>${dateLabel}</span><strong title="${formatMoney(expense.amount, expense.currency || data.currency)}">${formatCompactMoney(expense.amount, expense.currency || data.currency)}</strong><button class="remove-expense" type="button" data-expense-id="${escapeHTML(expense.id)}" aria-label="Eliminar gasto">×</button></div>`;
-            list.append(row);
-        });
+        [...expenses]
+            .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt)
+            .forEach(expense => {
+                const row = document.createElement("article");
+                row.className = "expense-row";
+                const date = new Date(`${expense.date}T12:00:00`);
+                const dateLabel = Number.isNaN(date.getTime())
+                    ? expense.date
+                    : new Intl.DateTimeFormat("es-MX", { dateStyle: "medium" }).format(date);
+                row.innerHTML = `<div class="expense-row-main"><span class="expense-category-icon">−</span><div><strong>${escapeHTML(expense.category)}</strong><small>${escapeHTML(expense.note || expense.accountName || "Sin nota")}</small></div></div><div class="expense-row-meta"><span>${dateLabel}</span><strong title="${formatMoney(expense.amount, expense.currency || data.currency)}">${formatCompactMoney(expense.amount, expense.currency || data.currency)}</strong><button class="remove-expense" type="button" data-expense-id="${escapeHTML(expense.id)}" aria-label="Eliminar gasto">×</button></div>`;
+                list.append(row);
+            });
     }
 
     function renderBalance() {
@@ -681,23 +691,32 @@
         document.getElementById("period-expenses").textContent = formatCompactMoney(periodExpense);
         document.getElementById("period-balance").textContent = formatCompactMoney(periodIncome - periodExpense);
 
-        const periodLabels = { day: "Resumen diario", week: "Resumen semanal", month: "Resumen mensual", year: "Resumen anual" };
+        const periodLabels = {
+            day: "Resumen diario",
+            week: "Resumen semanal",
+            month: "Resumen mensual",
+            year: "Resumen anual",
+        };
         document.getElementById("period-title").textContent = periodLabels[activeSummaryPeriod];
 
         const breakdown = document.getElementById("period-category-breakdown");
         breakdown.replaceChildren();
         const categories = new Map();
-        periodExpenses.forEach(expense => categories.set(expense.category, (categories.get(expense.category) || 0) + expense.amount));
+        periodExpenses.forEach(expense =>
+            categories.set(expense.category, (categories.get(expense.category) || 0) + expense.amount),
+        );
         if (!categories.size) {
             breakdown.innerHTML = '<p class="empty-history">No hay gastos en este periodo.</p>';
             return;
         }
-        [...categories.entries()].sort((a, b) => b[1] - a[1]).forEach(([category, amount]) => {
-            const row = document.createElement("div");
-            row.className = "category-breakdown-row";
-            row.innerHTML = `<span>${escapeHTML(category)}</span><strong title="${formatMoney(amount)}">${formatCompactMoney(amount)}</strong>`;
-            breakdown.append(row);
-        });
+        [...categories.entries()]
+            .sort((a, b) => b[1] - a[1])
+            .forEach(([category, amount]) => {
+                const row = document.createElement("div");
+                row.className = "category-breakdown-row";
+                row.innerHTML = `<span>${escapeHTML(category)}</span><strong title="${formatMoney(amount)}">${formatCompactMoney(amount)}</strong>`;
+                breakdown.append(row);
+            });
     }
 
     function setPage(pageName) {
@@ -741,7 +760,8 @@
         data.currency = currency;
         currencySelect.value = currency;
         document.getElementById("settings-currency").value = currency;
-        const currencySymbol = new Intl.NumberFormat("es-MX", { style: "currency", currency, maximumFractionDigits: 0 })
+        const currencySymbol =
+            new Intl.NumberFormat("es-MX", { style: "currency", currency, maximumFractionDigits: 0 })
                 .formatToParts(0)
                 .find(part => part.type === "currency")?.value || "$";
         document.getElementById("currency-symbol").textContent = currencySymbol;
@@ -762,7 +782,33 @@
         document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#080d17" : "#f5f7f2";
     }
 
+    function clearSyncWatchdog() {
+        if (syncWatchdogTimer) {
+            window.clearTimeout(syncWatchdogTimer);
+            syncWatchdogTimer = null;
+        }
+    }
+
     function updateCloudStatus(detail = {}) {
+        if (["synced", "error", "offline", "signed-out"].includes(detail.state)) {
+            clearSyncWatchdog();
+        }
+        if (detail.state === "signed-in" || detail.state === "syncing") {
+            if (!syncWatchdogTimer) {
+                syncWatchdogTimer = window.setTimeout(() => {
+                    syncWatchdogTimer = null;
+                    window.dispatchEvent(new CustomEvent("moneysplit:cloud-status", {
+                        detail: {
+                            state: "error",
+                            signedIn: Boolean(detail.signedIn),
+                            user: detail.user || "",
+                            message: "Firestore no respondió después de iniciar sesión. Comprueba tu conexión, que la base exista y las reglas de seguridad.",
+                            pending: true,
+                        },
+                    }));
+                }, 15000);
+            }
+        }
         const status = document.getElementById("sync-status");
         const description = document.getElementById("auth-description");
         const message = document.getElementById("sync-message");
@@ -799,6 +845,8 @@
         else if (detail.state === "offline")
             message.textContent =
                 "Sin conexión. Tus cambios quedan guardados en este dispositivo y se sincronizarán al reconectarte.";
+        else if (detail.state === "error")
+            message.textContent = detail.message || "No se pudo completar la sincronización.";
         else if (detail.state === "signed-out")
             message.textContent = "Los datos siguen disponibles localmente mientras no haya sesión.";
         pill.dataset.syncState =
@@ -961,9 +1009,8 @@
         if (Number.isFinite(value) && value > 1000000000) {
             incomeInput.value = "1000000000";
         }
-        data.income = incomeInput.value === "" || !Number.isFinite(value) || value < 0
-            ? ""
-            : String(Math.min(value, 1000000000));
+        data.income =
+            incomeInput.value === "" || !Number.isFinite(value) || value < 0 ? "" : String(Math.min(value, 1000000000));
         saveData();
         renderAllocations();
     });
@@ -1152,9 +1199,7 @@
         }
         const accountSelect = document.getElementById("expense-account");
         const accountId = accountSelect.value;
-        const accountName = accountId
-            ? accountSelect.options[accountSelect.selectedIndex]?.text || ""
-            : "";
+        const accountName = accountId ? accountSelect.options[accountSelect.selectedIndex]?.text || "" : "";
         expenses.unshift({
             id: globalThis.crypto?.randomUUID?.() || `expense-${Date.now()}`,
             amount,
@@ -1232,7 +1277,9 @@
     document.querySelectorAll("[data-period]").forEach(button => {
         button.addEventListener("click", () => {
             activeSummaryPeriod = button.dataset.period;
-            document.querySelectorAll("[data-period]").forEach(item => item.classList.toggle("active", item === button));
+            document
+                .querySelectorAll("[data-period]")
+                .forEach(item => item.classList.toggle("active", item === button));
             renderBalance();
         });
     });
