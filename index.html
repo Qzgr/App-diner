@@ -12,7 +12,7 @@
         <link rel="manifest" href="manifest.json" />
         <link rel="apple-touch-icon" href="icons/icon-192.png" />
         <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
-        <link rel="stylesheet" href="styles/style.css?v=20261215" />
+        <link rel="stylesheet" href="styles/style.css?v=20261215-confirm" />
     </head>
     <body class="dark-theme">
         <header class="topbar">
@@ -646,7 +646,18 @@
             </div>
         </dialog>
 
-        <dialog class="confirm-reset-dialog" id="confirm-reset-dialog" aria-labelledby="reset-title">
+        <dialog class="sign-out-confirm-dialog" id="sign-out-confirm-dialog" aria-labelledby="sign-out-confirm-title">
+        <div class="sign-out-confirm-icon" aria-hidden="true">↪</div>
+        <p class="eyebrow">CERRAR SESIÓN</p>
+        <h2 id="sign-out-confirm-title">¿Cerrar tu sesión de Google?</h2>
+        <p>Tus datos locales se conservarán en este dispositivo. Solo tendrás que volver a conectar Google para sincronizar.</p>
+        <div class="sign-out-confirm-actions">
+            <button class="button button-outline" id="cancel-sign-out" type="button">Cancelar</button>
+            <button class="button button-danger" id="confirm-sign-out" type="button">Cerrar sesión</button>
+        </div>
+    </dialog>
+
+    <dialog class="confirm-reset-dialog" id="confirm-reset-dialog" aria-labelledby="reset-title">
             <p class="eyebrow">ELIMINACIÓN PERMANENTE</p>
             <h2 id="reset-title">¿Eliminar todos los datos locales?</h2>
             <p>

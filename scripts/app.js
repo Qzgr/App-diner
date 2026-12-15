@@ -1118,10 +1118,14 @@
         event.currentTarget.textContent = "Conectando…";
         window.dispatchEvent(new CustomEvent("moneysplit:sign-in"));
     });
-    document.getElementById("sign-out-button").addEventListener("click", () => {
-        window.dispatchEvent(new CustomEvent("moneysplit:sign-out"));
-    });
-    document.getElementById("topbar-sign-out").addEventListener("click", () => {
+    const signOutConfirmDialog = document.getElementById("sign-out-confirm-dialog");
+    const openSignOutConfirmation = () => signOutConfirmDialog.showModal();
+
+    document.getElementById("sign-out-button").addEventListener("click", openSignOutConfirmation);
+    document.getElementById("topbar-sign-out").addEventListener("click", openSignOutConfirmation);
+    document.getElementById("cancel-sign-out").addEventListener("click", () => signOutConfirmDialog.close());
+    document.getElementById("confirm-sign-out").addEventListener("click", () => {
+        signOutConfirmDialog.close();
         window.dispatchEvent(new CustomEvent("moneysplit:sign-out"));
     });
 
