@@ -814,6 +814,7 @@
         const message = document.getElementById("sync-message");
         const signInButton = document.getElementById("auth-button");
         const signOutButton = document.getElementById("sign-out-button");
+        const topbarSignOut = document.getElementById("topbar-sign-out");
         const pill = document.getElementById("open-settings-sync");
         const signedIn = Boolean(detail.signedIn);
         const labels = {
@@ -831,6 +832,7 @@
         status.textContent = label;
         signInButton.hidden = signedIn;
         signOutButton.hidden = !signedIn;
+        topbarSignOut.hidden = !signedIn;
         signInButton.disabled = detail.state === "syncing";
         if (detail.user) {
             description.textContent = `Sesión iniciada como ${detail.user}.`;
@@ -1117,6 +1119,9 @@
         window.dispatchEvent(new CustomEvent("moneysplit:sign-in"));
     });
     document.getElementById("sign-out-button").addEventListener("click", () => {
+        window.dispatchEvent(new CustomEvent("moneysplit:sign-out"));
+    });
+    document.getElementById("topbar-sign-out").addEventListener("click", () => {
         window.dispatchEvent(new CustomEvent("moneysplit:sign-out"));
     });
 

@@ -171,6 +171,24 @@ summary:focus-visible {
     cursor: pointer;
     transition: 0.2s ease;
 }
+.sign-out-pill {
+    min-height: 34px;
+    padding: 0 11px;
+    border: 1px solid #d6aaa5;
+    border-radius: 20px;
+    background: transparent;
+    color: #b94b4b;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+.sign-out-pill:hover {
+    border-color: #b94b4b;
+    background: color-mix(in srgb, #b94b4b 8%, transparent);
+}
+.sign-out-pill[hidden] { display: none; }
+
 .sync-pill:hover {
     border-color: var(--green);
     color: var(--text);
@@ -1673,7 +1691,12 @@ summary {
     }
     .topbar-actions {
         right: auto;
-        gap: 9px;
+        gap: 7px;
+    }
+    .sign-out-pill {
+        min-height: 31px;
+        padding: 0 8px;
+        font-size: 9px;
     }
     .sync-pill {
         min-height: 31px;
