@@ -1,4 +1,4 @@
-const CACHE_NAME = "moneysplit-shell-v18";
+const CACHE_NAME = "moneysplit-shell-v19";
 const APP_SHELL = [
     "./",
     "./index.html",
