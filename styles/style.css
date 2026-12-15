@@ -188,7 +188,9 @@ summary:focus-visible {
     border-color: #b94b4b;
     background: color-mix(in srgb, #b94b4b 8%, transparent);
 }
-.sign-out-pill[hidden] { display: none; }
+.sign-out-pill[hidden] {
+    display: none;
+}
 
 .sync-pill:hover {
     border-color: var(--green);

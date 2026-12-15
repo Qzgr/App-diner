@@ -4,9 +4,9 @@ import {
     GoogleAuthProvider,
     browserLocalPersistence,
     browserSessionPersistence,
-    inMemoryPersistence,
     getAuth,
     getRedirectResult,
+    inMemoryPersistence,
     onAuthStateChanged,
     setPersistence,
     signInWithPopup,
@@ -212,12 +212,14 @@ window.addEventListener("moneysplit:sign-in", async () => {
     try {
         await signInWithPopup(auth, googleProvider);
     } catch (error) {
-        if ([
-            "auth/popup-blocked",
-            "auth/popup-closed-by-user",
-            "auth/cancelled-popup-request",
-            "auth/operation-not-supported-in-this-environment",
-        ].includes(error.code)) {
+        if (
+            [
+                "auth/popup-blocked",
+                "auth/popup-closed-by-user",
+                "auth/cancelled-popup-request",
+                "auth/operation-not-supported-in-this-environment",
+            ].includes(error.code)
+        ) {
             if (error.code === "auth/popup-closed-by-user" || error.code === "auth/cancelled-popup-request") {
                 signInInProgress = false;
                 updateStatus(activeUser ? "signed-in" : "signed-out", "Se canceló el inicio de sesión.");

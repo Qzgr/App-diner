@@ -803,7 +803,8 @@
                     if (pill) pill.dataset.syncState = "error";
                     if (status) status.textContent = "Error de sincronización";
                     if (syncMessage) {
-                        syncMessage.textContent = "Firestore no respondió después de iniciar sesión. Comprueba tu conexión, que la base exista y las reglas de seguridad.";
+                        syncMessage.textContent =
+                            "Firestore no respondió después de iniciar sesión. Comprueba tu conexión, que la base exista y las reglas de seguridad.";
                         syncMessage.classList.add("error");
                     }
                 }, 15000);
@@ -860,7 +861,7 @@
                   : "offline";
         if (["error", "signed-out", "signed-in", "synced", "offline"].includes(detail.state)) {
             signInButton.disabled = false;
-            signInButton.innerHTML = 'Conectar con Google <span>↗</span>';
+            signInButton.innerHTML = "Conectar con Google <span>↗</span>";
         }
         pill.classList.toggle("sync-error", detail.state === "error");
         message.classList.toggle("error", detail.state === "error");

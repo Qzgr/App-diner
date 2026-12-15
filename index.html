@@ -40,7 +40,14 @@
                     <span class="sync-dot"></span><span id="sync-status">Solo dispositivo</span>
                 </button>
                 <span class="offline-label" id="connection-status"><span class="status-dot"></span> En línea</span>
-                <button class="sign-out-pill" id="topbar-sign-out" type="button" aria-label="Cerrar sesión" title="Cerrar sesión" hidden>
+                <button
+                    class="sign-out-pill"
+                    id="topbar-sign-out"
+                    type="button"
+                    aria-label="Cerrar sesión"
+                    title="Cerrar sesión"
+                    hidden
+                >
                     Cerrar sesión
                 </button>
                 <button class="icon-button theme-button" id="theme-toggle" type="button" aria-label="Cambiar tema">
@@ -647,17 +654,20 @@
         </dialog>
 
         <dialog class="sign-out-confirm-dialog" id="sign-out-confirm-dialog" aria-labelledby="sign-out-confirm-title">
-        <div class="sign-out-confirm-icon" aria-hidden="true">↪</div>
-        <p class="eyebrow">CERRAR SESIÓN</p>
-        <h2 id="sign-out-confirm-title">¿Cerrar tu sesión de Google?</h2>
-        <p>Tus datos locales se conservarán en este dispositivo. Solo tendrás que volver a conectar Google para sincronizar.</p>
-        <div class="sign-out-confirm-actions">
-            <button class="button button-outline" id="cancel-sign-out" type="button">Cancelar</button>
-            <button class="button button-danger" id="confirm-sign-out" type="button">Cerrar sesión</button>
-        </div>
-    </dialog>
+            <div class="sign-out-confirm-icon" aria-hidden="true">↪</div>
+            <p class="eyebrow">CERRAR SESIÓN</p>
+            <h2 id="sign-out-confirm-title">¿Cerrar tu sesión de Google?</h2>
+            <p>
+                Tus datos locales se conservarán en este dispositivo. Solo tendrás que volver a conectar Google para
+                sincronizar.
+            </p>
+            <div class="sign-out-confirm-actions">
+                <button class="button button-outline" id="cancel-sign-out" type="button">Cancelar</button>
+                <button class="button button-danger" id="confirm-sign-out" type="button">Cerrar sesión</button>
+            </div>
+        </dialog>
 
-    <dialog class="confirm-reset-dialog" id="confirm-reset-dialog" aria-labelledby="reset-title">
+        <dialog class="confirm-reset-dialog" id="confirm-reset-dialog" aria-labelledby="reset-title">
             <p class="eyebrow">ELIMINACIÓN PERMANENTE</p>
             <h2 id="reset-title">¿Eliminar todos los datos locales?</h2>
             <p>
