@@ -831,6 +831,7 @@
         status.textContent = label;
         signInButton.hidden = signedIn;
         signOutButton.hidden = !signedIn;
+        signInButton.disabled = detail.state === "syncing";
         if (detail.user) {
             description.textContent = `Sesión iniciada como ${detail.user}.`;
             signOutButton.textContent = "Cerrar sesión";
@@ -855,6 +856,10 @@
                 : navigator.onLine
                   ? detail.state || "signed-out"
                   : "offline";
+        if (["error", "signed-out", "signed-in", "synced", "offline"].includes(detail.state)) {
+            signInButton.disabled = false;
+            signInButton.innerHTML = 'Conectar con Google <span>↗</span>';
+        }
         pill.classList.toggle("sync-error", detail.state === "error");
         message.classList.toggle("error", detail.state === "error");
 
@@ -1105,7 +1110,10 @@
         renderAccountSettings();
         renderAllocations();
     });
-    document.getElementById("auth-button").addEventListener("click", () => {
+    document.getElementById("auth-button").addEventListener("click", event => {
+        if (event.currentTarget.disabled) return;
+        event.currentTarget.disabled = true;
+        event.currentTarget.textContent = "Conectando…";
         window.dispatchEvent(new CustomEvent("moneysplit:sign-in"));
     });
     document.getElementById("sign-out-button").addEventListener("click", () => {

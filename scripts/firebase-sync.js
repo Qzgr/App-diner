@@ -3,6 +3,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/12.5.0/firebas
 import {
     GoogleAuthProvider,
     browserLocalPersistence,
+    browserSessionPersistence,
+    inMemoryPersistence,
     getAuth,
     getRedirectResult,
     onAuthStateChanged,
@@ -98,6 +100,7 @@ function reportSyncError(error, operation) {
             "El navegador bloqueó la ventana de Google. Permite ventanas emergentes y vuelve a intentarlo.",
         "auth/popup-closed-by-user": "Se cerró el inicio de sesión antes de completarlo.",
         "auth/cancelled-popup-request": "Se canceló el inicio de sesión.",
+        "auth/network-request-failed": "No se pudo contactar con Google. Revisa tu conexión e inténtalo nuevamente.",
         "auth/configuration-not-found":
             "Firebase no encontró la configuración de autenticación. Revisa los proveedores habilitados.",
         "auth/invalid-api-key": "La clave API configurada en Firebase no es válida.",
@@ -171,27 +174,51 @@ window.addEventListener("moneysplit:data-changed", event => {
     scheduleWrite(event);
 });
 
-window.addEventListener("moneysplit:sign-in", async () => {
+async function configureAuthPersistence() {
     try {
-        updateStatus("syncing", "Abriendo el acceso seguro de Google.", null);
-        const hostedOnGitHubPages = location.hostname.endsWith("github.io");
-        if (hostedOnGitHubPages) {
-            await signInWithRedirect(auth, googleProvider);
-            return;
+        await setPersistence(auth, browserLocalPersistence);
+    } catch (localError) {
+        console.warn("Firebase persistencia local no disponible.", localError);
+        try {
+            await setPersistence(auth, browserSessionPersistence);
+        } catch (sessionError) {
+            console.warn("Firebase persistencia de sesión no disponible.", sessionError);
+            await setPersistence(auth, inMemoryPersistence);
         }
+    }
+}
+
+window.addEventListener("moneysplit:sign-in", async () => {
+    updateStatus("syncing", "Abriendo el acceso seguro de Google.", null);
+
+    const startRedirectFallback = async () => {
+        try {
+            await signInWithRedirect(auth, googleProvider);
+        } catch (redirectError) {
+            reportSyncError(redirectError, "Google Sign-In");
+        }
+    };
+
+    const hostedOnGitHubPages = location.hostname.endsWith("github.io");
+    if (hostedOnGitHubPages || navigator.userAgent.toLower?.().includes("; wv") || !window.isSecureContext) {
+        await startRedirectFallback();
+        return;
+    }
+
+    try {
         await signInWithPopup(auth, googleProvider);
     } catch (error) {
-        if (error.code === "auth/popup-blocked" || error.code === "auth/operation-not-supported-in-this-environment") {
-            try {
-                await signInWithRedirect(auth, googleProvider);
-                return;
-            } catch (redirectError) {
-                reportSyncError(redirectError, "Google Sign-In");
+        if ([
+            "auth/popup-blocked",
+            "auth/popup-closed-by-user",
+            "auth/cancelled-popup-request",
+            "auth/operation-not-supported-in-this-environment",
+        ].includes(error.code)) {
+            if (error.code === "auth/popup-closed-by-user" || error.code === "auth/cancelled-popup-request") {
+                updateStatus(activeUser ? "signed-in" : "signed-out", "Se canceló el inicio de sesión.");
                 return;
             }
-        }
-        if (error.code === "auth/popup-closed-by-user" || error.code === "auth/cancelled-popup-request") {
-            updateStatus(activeUser ? "signed-in" : "signed-out", "Se canceló el inicio de sesión.");
+            await startRedirectFallback();
             return;
         }
         reportSyncError(error, "Google Sign-In");
@@ -226,7 +253,7 @@ window.addEventListener("offline", () => {
 
 async function startFirebase() {
     try {
-        await setPersistence(auth, browserLocalPersistence);
+        await configureAuthPersistence();
         getRedirectResult(auth)
             .then(result => {
                 if (result?.user) updateStatus("signed-in", "Google conectó tu cuenta correctamente.", result.user);
