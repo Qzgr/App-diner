@@ -77,11 +77,12 @@ summary:focus-visible {
     top: 0;
     display: grid;
     grid-template-columns: 42px minmax(0, 1fr) auto;
-    height: 74px;
+    height: calc(74px + env(safe-area-inset-top, 0px));
     align-items: center;
+    padding-top: env(safe-area-inset-top, 0px);
     padding: 0 max(28px, calc((100% - 1120px) / 2));
     border-bottom: 1px solid rgba(225, 232, 224, 0.8);
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    background: var(--bg);
     backdrop-filter: blur(16px);
 }
 .brand {
@@ -233,7 +234,7 @@ summary:focus-visible {
 .drawer-backdrop {
     position: fixed;
     z-index: 29;
-    inset: 74px 0 0;
+    inset: 0;
     background: rgba(15, 28, 21, 0.28);
     backdrop-filter: blur(2px);
 }
@@ -243,9 +244,11 @@ summary:focus-visible {
 .drawer {
     position: fixed;
     z-index: 30;
-    top: 74px;
+    top: 0;
     bottom: 0;
     left: 0;
+    height: 100dvh;
+    min-height: 100vh;
     display: flex;
     width: min(340px, 88vw);
     flex-direction: column;
@@ -253,6 +256,9 @@ summary:focus-visible {
     background: var(--surface);
     box-shadow: 12px 0 36px rgba(20, 42, 30, 0.11);
     transform: translateX(-105%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-top: calc(27px + env(safe-area-inset-top, 0px));
     transition: transform 0.24s ease;
 }
 .drawer.open {
@@ -1672,7 +1678,7 @@ summary {
 @media (max-width: 700px) {
     .topbar {
         grid-template-columns: 38px minmax(0, 1fr) auto;
-        height: 64px;
+        height: calc(64px + env(safe-area-inset-top, 0px));
         padding: 0 17px;
     }
     .menu-button {
@@ -1721,10 +1727,10 @@ summary {
         height: 38px;
     }
     .drawer {
-        top: 64px;
+        top: 0;
     }
     .drawer-backdrop {
-        inset: 64px 0 0;
+        inset: 0;
     }
     .main-content {
         width: min(100% - 30px, 500px);
@@ -1823,7 +1829,10 @@ summary {
         grid-template-columns: 1fr 1fr;
     }
     .cloud-settings {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: stretch;
+        gap: 12px;
+        padding: 18px 0;
     }
     .cloud-settings .button,
     .cloud-settings .sign-out-button {
@@ -2490,6 +2499,24 @@ summary {
 }
 
 @media (max-width: 700px) {
+    .settings-card,
+    .account-settings,
+    .cloud-settings,
+    .local-data-settings,
+    .settings-footnote {
+        min-width: 0;
+    }
+    .setting-row,
+    .cloud-settings-copy,
+    .local-data-settings {
+        gap: 10px;
+    }
+    .cloud-settings .button,
+    .cloud-settings .sign-out-button {
+        width: 100%;
+        min-width: 0;
+        white-space: normal;
+    }
     .expense-layout {
         grid-template-columns: 1fr;
     }
