@@ -47,6 +47,7 @@ let currentConflict = "";
 let suppressRemoteApply = false;
 let syncFallbackTimer = null;
 let authSyncWatchdog = null;
+let signInInProgress = false;
 
 function clearAuthSyncWatchdog() {
     if (authSyncWatchdog) {
@@ -189,17 +190,16 @@ async function configureAuthPersistence() {
 }
 
 window.addEventListener("moneysplit:sign-in", async () => {
+    if (signInInProgress) return;
+    signInInProgress = true;
     updateStatus("syncing", "Abriendo el acceso seguro de Google.", null);
 
     const startRedirectFallback = async () => {
         try {
             await signInWithRedirect(auth, googleProvider);
         } catch (redirectError) {
+            signInInProgress = false;
             reportSyncError(redirectError, "Google Sign-In");
-        } finally {
-            if (!location.hash.includes("authredirect") && !location.hostname.endsWith("github.io")) {
-                updateStatus(activeUser ? "signed-in" : "signed-out", activeUser ? "Sesión restaurada." : "El inicio de sesión terminó. Si no continuó, revisa el estado de Google.");
-            }
         }
     };
 
@@ -219,19 +219,15 @@ window.addEventListener("moneysplit:sign-in", async () => {
             "auth/operation-not-supported-in-this-environment",
         ].includes(error.code)) {
             if (error.code === "auth/popup-closed-by-user" || error.code === "auth/cancelled-popup-request") {
+                signInInProgress = false;
                 updateStatus(activeUser ? "signed-in" : "signed-out", "Se canceló el inicio de sesión.");
                 return;
             }
             await startRedirectFallback();
             return;
         }
+        signInInProgress = false;
         reportSyncError(error, "Google Sign-In");
-    } finally {
-        if (activeUser) {
-            updateStatus("signed-in", "Google conectó tu cuenta correctamente.", activeUser);
-        } else if (document.visibilityState === "visible") {
-            updateStatus("signed-out", "El inicio de sesión terminó. Puedes intentarlo nuevamente.");
-        }
     }
 });
 
@@ -266,8 +262,10 @@ async function startFirebase() {
         await configureAuthPersistence();
         getRedirectResult(auth)
             .then(result => {
-                if (result?.user) updateStatus("signed-in", "Google conectó tu cuenta correctamente.", result.user);
-                else updateStatus("signed-out", "Inicio de sesión local listo. Puedes conectar Google.");
+                if (result?.user) {
+                    signInInProgress = false;
+                    updateStatus("signed-in", "Google conectó tu cuenta correctamente.", result.user);
+                }
             })
             .catch(error => reportSyncError(error, "Google Sign-In"));
         onAuthStateChanged(
@@ -279,10 +277,12 @@ async function startFirebase() {
                 unsubscribeProfile = null;
                 firstSnapshot = true;
                 if (!user) {
+                    signInInProgress = false;
                     updateStatus("signed-out");
                     return;
                 }
 
+                signInInProgress = false;
                 updateStatus("signed-in", "Cuenta conectada. Preparando sincronización.");
                 clearAuthSyncWatchdog();
                 authSyncWatchdog = window.setTimeout(() => {
