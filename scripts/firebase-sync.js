@@ -196,6 +196,10 @@ window.addEventListener("moneysplit:sign-in", async () => {
             await signInWithRedirect(auth, googleProvider);
         } catch (redirectError) {
             reportSyncError(redirectError, "Google Sign-In");
+        } finally {
+            if (!location.hash.includes("authredirect") && !location.hostname.endsWith("github.io")) {
+                updateStatus(activeUser ? "signed-in" : "signed-out", activeUser ? "Sesión restaurada." : "El inicio de sesión terminó. Si no continuó, revisa el estado de Google.");
+            }
         }
     };
 
@@ -222,6 +226,12 @@ window.addEventListener("moneysplit:sign-in", async () => {
             return;
         }
         reportSyncError(error, "Google Sign-In");
+    } finally {
+        if (activeUser) {
+            updateStatus("signed-in", "Google conectó tu cuenta correctamente.", activeUser);
+        } else if (document.visibilityState === "visible") {
+            updateStatus("signed-out", "El inicio de sesión terminó. Puedes intentarlo nuevamente.");
+        }
     }
 });
 
@@ -257,6 +267,7 @@ async function startFirebase() {
         getRedirectResult(auth)
             .then(result => {
                 if (result?.user) updateStatus("signed-in", "Google conectó tu cuenta correctamente.", result.user);
+                else updateStatus("signed-out", "Inicio de sesión local listo. Puedes conectar Google.");
             })
             .catch(error => reportSyncError(error, "Google Sign-In"));
         onAuthStateChanged(
